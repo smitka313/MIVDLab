@@ -304,7 +304,7 @@ body.peeking #agL li{cursor:default}
       <details><summary>Class name, period and roster</summary><div class="form">
         <label>Class name<input id="fName" maxlength="40"></label>
         <label>Line under the class name<input id="fSub" maxlength="80" placeholder="Room 214 · Period 1"></label>
-        <label class="w">Roster for this class<textarea id="fRos"></textarea><span>One name per line, for the student picker. Kept only on the computer you type it on, for student privacy, so enter it on the board.</span></label>
+        <label class="w">Roster for this class<textarea id="fRos"></textarea><span>One name per line, for the student picker. For a class you teach more than one hour, start each hour's names with a line like “# 3rd Hour”, and the picker uses that hour's names during it. Kept only on the computer you type it on, for student privacy, so enter it on the board.</span></label>
       </div></details>
       <details id="schedBox"><summary>Bell schedules: periods, early release, half days and class switching</summary>
         <p class="note">Add each period with its start and end. The board shows students the current period and minutes left, and switches to that period's class. On early release and half days it uses those times instead.</p>
@@ -862,7 +862,7 @@ $('bEdit').onclick=()=>{const C=cur();$('eh').textContent='Edit the plan: '+(C.n
 F('fDate').onchange=()=>{if(F('fDate').value)fillDay(F('fDate').value)};
 $('fSafeStd').onclick=()=>{F('fSafe').value=conf().safe};
 $('form').onsubmit=e=>{e.preventDefault();const k=F('fDate').value||today(),C=cur();
-  C.name=F('fName').value.trim()||conf().label;C.sub=F('fSub').value.trim();if(C.roster!==F('fRos').value)bags[S.active]=[];C.roster=F('fRos').value;
+  C.name=F('fName').value.trim()||conf().label;C.sub=F('fSub').value.trim();if(C.roster!==F('fRos').value)Object.keys(bags).forEach(x=>{if(x.startsWith(S.active+'|'))delete bags[x]});C.roster=F('fRos').value;
   const old=C.days[k]||{};
   // Keep the slide signature so the nightly import only replaces this plan if the slide itself changes.
   C.days[k]={doNow:F('fDo').value.trim(),agenda:F('fAg').value,hw:F('fHw').value,evName:'',evDate:'',word:F('fWord').value,wordUnit:F('fWord').value===(old.word||'')?(old.wordUnit||''):'',safe:F('fSafe').value.trim(),done:old.agenda===F('fAg').value?(old.done||[]):[],src:old.src||'',sig:old.sig||''};
@@ -904,8 +904,16 @@ async function startSync(){
 }
 // Picker
 const bags={};
-function pick(){const names=lines(cur().roster);if(!names.length){$('pName').textContent='Add names in Edit';$('pNote').textContent='';return}
-  let bag=bags[S.active];if(!bag||!bag.length){bag=bags[S.active]=names.slice();for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}
+// A roster can be split by hour with heading lines such as "# 3rd Hour". During that hour the picker uses only
+// those names; outside class time it uses everyone in the roster.
+function rosterNow(){const all=lines(cur().roster),sec={};let h='';
+  all.forEach(l=>{const m=l.match(/^#\s*(.+)$/);if(m)h=m[1].trim().toLowerCase();else(sec[h]=sec[h]||[]).push(l)});
+  const everyone=all.filter(l=>!/^#/.test(l)),n=new Date(),m=n.getHours()*60+n.getMinutes();
+  const p=bellsFor(keyOf(n)).find((e,i,L)=>{const st=toMin(e.t),en=e.e?toMin(e.e):(L[i+1]?toMin(L[i+1].t):st+55);return m>=st&&m<en});
+  const key=p&&p.c===S.active&&sec[(p.l||'').toLowerCase()]?(p.l||'').toLowerCase():'';
+  return{names:key?sec[key]:everyone,key}}
+function pick(){const {names,key}=rosterNow();if(!names.length){$('pName').textContent='Add names in Edit';$('pNote').textContent='';return}
+  const bk=S.active+'|'+key;let bag=bags[bk];if(!bag||!bag.length){bag=bags[bk]=names.slice();for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}
   const chosen=bag.pop();let n=still()?0:12;
   const spin=()=>{if(n-->0){$('pName').textContent=names[Math.floor(Math.random()*names.length)];setTimeout(spin,60+(12-n)*12)}else{$('pName').textContent=chosen;$('pNote').textContent=bag.length?bag.length+' left before anyone repeats':'Everyone has had a turn; the next pick starts a new round'}};spin()}
 $('bPick').onclick=()=>{open('ovPick');pick();$('pAgain').focus()};
