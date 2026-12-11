@@ -81,27 +81,6 @@ header{color:#fff;position:relative;padding:14px max(2vw,16px) 46px;display:flex
 .tmsg .i{width:2.6rem;height:2.6rem;flex:none;color:#ff5d7a}
 .tmsg b{display:block;font:700 1.6rem/1.1 var(--disp),sans-serif;text-transform:uppercase;letter-spacing:.03em}
 .tmsg span{font:600 1.15rem/1.3 var(--disp),sans-serif;color:#ffd9e0}
-.meter{width:min(34rem,40%);display:flex;flex-direction:column;justify-content:center;gap:6px}
-.mtop{display:flex;justify-content:space-between;font:600 .95rem var(--disp),sans-serif;color:#cfd8d3}
-.mtop b{color:#fff;font-variant-numeric:tabular-nums}
-.mbar{position:relative;height:16px;border-radius:99px;background:linear-gradient(90deg,#2fa36b 0 55%,#f2b705 55% 78%,#e0294f 78%);opacity:.35}
-.mbar.live{opacity:1}
-.mbar #mFill{position:absolute;inset:0 0 0 auto;width:100%;background:#141c18d9;border-radius:0 99px 99px 0;transition:width .12s linear}
-.mbar .mth{position:absolute;top:-4px;bottom:-4px;width:3px;background:#fff;border-radius:2px}
-.mctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.85rem;color:#cfd8d3}
-.mctl button{min-height:34px;padding:0 .8em;font-size:.85rem}
-.mctl button[hidden]{display:none}
-.mctl input{width:7rem;vertical-align:middle;min-height:0}
-.loud{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#c8102ef5;color:#fff;pointer-events:none;animation:loudIn .25s ease-out}
-.loud[hidden]{display:none}
-.loud>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1vh;animation:loudPulse 1s ease-in-out infinite}
-.loud .i{width:12vh;height:12vh}
-.loud b{font:800 min(16vw,26vh)/1 var(--disp),sans-serif;text-transform:uppercase;letter-spacing:.02em}
-.loud span{font:700 min(3.6vw,6vh)/1.25 var(--disp),sans-serif;padding:0 4vw}
-@keyframes loudIn{from{opacity:0}}
-@keyframes loudPulse{50%{transform:scale(1.04)}}
-@media(prefers-reduced-motion:reduce){.loud,.loud>div{animation:none}}
-@media(max-width:899px){.test{flex-direction:column}.meter{width:auto}}
 .safe span{background:#141c18;color:#fff;font:700 1.35rem/1.2 var(--disp),sans-serif;padding:6px 18px;border-radius:calc(var(--r) - 6px);text-align:center}
 main{flex:1;padding:14px max(2vw,16px) 16px;display:grid;gap:14px}
 .card{background:var(--card);border-radius:var(--r);padding:18px 22px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 1px 0 #0000001a,0 14px 32px -20px #000c}
@@ -262,11 +241,8 @@ body.peeking #agL li{cursor:default}
 </header>
 <div class="peek" id="peek" hidden role="status"><button id="pPrev" aria-label="Previous school day">←</button><span id="peekT"></span><button id="pNext" aria-label="Next school day">→</button><button id="pBack">Back to today</button></div>
 <div class="test" id="test" hidden>
-  <div class="tmsg"><svg class="i"><use href="#i-nophone"/></svg><div><b>Quiz / test in progress</b><span>All phones away: off your desk, out of your lap, out of sight.</span></div></div>
-  <div class="meter"><div class="mtop"><span>Noise level</span><b id="mVal">–</b></div><div class="mbar" id="mBar"><i id="mFill"></i><i class="mth" id="mTh"></i></div>
-    <div class="mctl"><button id="mStart" type="button">Start noise monitor</button><label title="Warn when the room gets louder than this">Warn at <input type="range" id="mSens" min="45" max="85" step="1"> <output id="mSensV"></output></label><span id="mMsg"></span></div></div>
+  <div class="tmsg"><svg class="i"><use href="#i-nophone"/></svg><div><b>Quiz / Test Today</b><span>All phones away: off your desk, out of your lap, out of sight.</span></div></div>
 </div>
-<div class="loud" id="loud" hidden role="alert" aria-live="assertive"><div><svg class="i"><use href="#i-nophone"/></svg><b>Too loud</b><span>Please respect others who are actively testing.<br>Thank you.</span></div></div>
 <div class="clean" id="clean" hidden role="status"><div class="chd"><b>Clean-up time</b><span id="cleanT"></span></div>
   <ul id="cleanL"></ul></div>
 <div class="safe" id="safe" hidden><span id="safeT"></span></div>
@@ -937,53 +913,10 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'||k==='t'){if(VIEW)peek(null)}
   if(k===' '){e.preventDefault();toggleT()}else if(k==='p')$('bPick').click();else if(k==='e')$('bEdit').click();else if(k==='f')$('bFull').click();else if('123'.includes(k)&&k)switchTo(ORDER[+k-1])});
 let rt=0;const ro=new ResizeObserver(()=>{fitAll();clearTimeout(rt);rt=setTimeout(drawStrip,200)});ro.observe(document.querySelector('main'));
-// Quiz / test mode: a phones-away banner and a noise monitor that covers the board when the room gets loud.
-// It measures loudness with the microphone when the browser allows it. If not, it falls back to dictation and
-// treats spoken words as talking; the words are counted and thrown away, never shown or stored.
-let DICT=null;window.claude&&claude.use&&claude.use('dictation').then(d=>{DICT=d}).catch(()=>{});
-const TM={stream:null,ac:null,an:null,buf:null,timer:0,db:0,loudAt:0,quietAt:0,shown:false,mode:null,words:[],warns:0};
-if(typeof S.testTh!=='number')S.testTh=65;
-const dbOf=lvl=>Math.max(30,Math.min(100,Math.round(lvl)));
-function drawMeter(db){const lo=30,hi=100,f=Math.max(0,Math.min(1,(db-lo)/(hi-lo)));$('mFill').style.width=(100-f*100)+'%';const tp=(S.testTh-lo)/(hi-lo)*100,yp=Math.max(0,tp-12);$('mTh').style.left=tp+'%';$('mBar').style.background=`linear-gradient(90deg,#2fa36b 0 ${yp}%,#f2b705 ${yp}% ${tp}%,#e0294f ${tp}%)`;$('mVal').textContent=TM.mode==='dict'?(db>=S.testTh?'Talking':'Quiet'):TM.mode?'≈ '+Math.round(db)+' dB':'–'}
-function showLoud(on){if(on===TM.shown)return;TM.shown=on;$('loud').hidden=!on;if(on){TM.warns++;$('mMsg').textContent=TM.warns+(TM.warns===1?' warning':' warnings')}}
-function judge(loud){const t=Date.now();
-  if(loud){TM.quietAt=0;if(!TM.loudAt)TM.loudAt=t;if(t-TM.loudAt>1200)showLoud(true)}
-  else{TM.loudAt=0;showLoud(false)}}
-async function startMic(){
-  $('mMsg').textContent='Starting…';
-  try{
-    TM.ac=new (window.AudioContext||window.webkitAudioContext)();
-    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    TM.stream=st;await TM.ac.resume();const src=TM.ac.createMediaStreamSource(st);TM.an=TM.ac.createAnalyser();TM.an.fftSize=2048;src.connect(TM.an);TM.buf=new Float32Array(TM.an.fftSize);
-    TM.mode='mic';$('mBar').classList.add('live');$('mStart').hidden=true;$('mMsg').textContent='Listening';
-    TM.timer=setInterval(()=>{TM.an.getFloatTimeDomainData(TM.buf);let q=0;for(const v of TM.buf)q+=v*v;const rms=Math.sqrt(q/TM.buf.length);
-      // Rough room level: full-scale input is about 94 dB on a typical microphone. Not a calibrated meter.
-      const db=dbOf(20*Math.log10(rms+1e-9)+94);TM.db=TM.db?TM.db*.6+db*.4:db;drawMeter(TM.db);judge(TM.db>=S.testTh)},100);
-  }catch(e){stopMon();
-    if(DICT){$('mStart').hidden=false;$('mStart').textContent='Use speech detection';$('mStart').dataset.mode='dict';$('mMsg').textContent='The microphone is blocked here. Speech detection can watch for talking instead.'}
-    else{$('mStart').hidden=false;$('mStart').textContent='Try again';$('mMsg').textContent='The microphone is blocked here, so the noise monitor can’t run.'}}
-}
-function startDict(){
-  $('mMsg').textContent='Starting…';TM.words=[];
-  const tick=()=>{const t=Date.now();TM.words=TM.words.filter(x=>t-x<3000);const loud=TM.words.length>=3;drawMeter(loud?S.testTh+5:40);judge(loud)};
-  let last='';const heard=text=>{const n=(text||'').trim().split(/\s+/).filter(Boolean).length,k=(last||'').trim().split(/\s+/).filter(Boolean).length;const t=Date.now();for(let i=0;i<Math.max(0,n-k);i++)TM.words.push(t);last=text};
-  DICT.onPartial(({text})=>heard(text));DICT.onFinal(()=>{last=''});
-  DICT.onState(({state})=>{if(state==='listening'){TM.mode='dict';$('mBar').classList.add('live');$('mStart').hidden=true;$('mMsg').textContent='Listening for talking'}
-    else if(TM.mode==='dict'&&S.test){TM.mode=null;$('mBar').classList.remove('live');$('mStart').hidden=false;$('mStart').textContent='Restart speech detection';$('mMsg').textContent='Speech detection stopped.'}});
-  DICT.start().catch(e=>{$('mStart').hidden=false;$('mMsg').textContent=e&&e.message==='not_granted'?'Speech detection was not allowed.':'Speech detection could not start.'});
-  clearInterval(TM.timer);TM.timer=setInterval(tick,250);
-}
-function stopMon(){clearInterval(TM.timer);TM.timer=0;if(TM.stream)TM.stream.getTracks().forEach(t=>t.stop());TM.stream=null;if(TM.ac)TM.ac.close().catch(()=>{});TM.ac=null;
-  if(TM.mode==='dict'&&DICT)DICT.stop().catch(()=>{});TM.mode=null;TM.db=0;TM.loudAt=TM.quietAt=0;showLoud(false);$('mBar').classList.remove('live');drawMeter(30)}
-function setTest(on){S.test=on;save();document.body.classList.toggle('testing',on);$('test').hidden=!on;$('bTest').setAttribute('aria-pressed',String(on));
-  if(on){TM.warns=0;$('mStart').hidden=false;$('mStart').textContent='Start noise monitor';delete $('mStart').dataset.mode;$('mMsg').textContent='';startMic()}else{stopMon();$('mMsg').textContent=''}fitAll()}
+// Quiz / test mode: a phones-away banner across the top of the board.
+function setTest(on){S.test=on;save();document.body.classList.toggle('testing',on);$('test').hidden=!on;$('bTest').setAttribute('aria-pressed',String(on));fitAll()}
 $('bTest').onclick=()=>setTest(!S.test);
-$('mStart').onclick=()=>{if($('mStart').dataset.mode==='dict')startDict();else startMic()};
-$('mSens').value=S.testTh;$('mSensV').textContent=S.testTh+' dB';
-$('mSens').oninput=()=>{S.testTh=+$('mSens').value;$('mSensV').textContent=S.testTh+' dB';save();drawMeter(TM.db||30)};
-// After a reload the banner stays up, but the browser needs a tap before it will listen again.
-if(S.test){document.body.classList.add('testing');$('test').hidden=false;$('bTest').setAttribute('aria-pressed','true');$('mMsg').textContent='Tap to start listening.'}
-drawMeter(30);
+if(S.test){document.body.classList.add('testing');$('test').hidden=false;$('bTest').setAttribute('aria-pressed','true')}
 render();drawStrip();tickClock();setInterval(tickClock,1000);
 setSync('local');startSync();
 }
