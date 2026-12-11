@@ -3,131 +3,169 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Biology class dashboard</title>
-<meta name="claude:search" content="A start-of-class dashboard for a biology classroom, sized for an interactive whiteboard or projector. It shows the date and clock, a Do Now bell ringer, the learning target, the day's agenda, a countdown timer, a biology word and fact of the day, reminders and a random student picker. Green lab-bench styling with white cards and an animated DNA helix; plans can be written ahead for any date.">
+<title>Classroom dashboard</title>
+<meta name="claude:search" content="A start-of-class dashboard for an interactive whiteboard or projector, with three switchable classes: Biology, AP Biology and Mechatronics, each with its own look. It shows the clock and date, a Do Now, learning target, agenda, countdown timer dial, term and fact of the day, reminders, a lab safety banner and a random student picker. Plans are written ahead per class and date, and a bell schedule can switch classes automatically.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Chakra+Petch:wght@500;600;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday classroom tool, read from the back row
-   IDEA a lab bench: white cards laid on a green bench top, a DNA ribbon across the header
-   PICTURE the working board itself, with the Do Now large and a timer ring stained like an eosin slide
-   COLOUR chlorophyll green ground, white cards, eosin pink for time, hematoxylin purple for words
-   TYPE Lexend for display, Atkinson Hyperlegible for text (built for legibility)
-   LAYOUT board: header band, Do Now left spanning two rows, timer + agenda right, three cards along the foot; phone: one column */
-:root{color-scheme:light dark;--bg:light-dark(#11603f,#071c14);--band:light-dark(#0b4a30,#0a2a1e);--card:light-dark(#ffffff,#10301f);--ink:light-dark(#10241a,#e8f4ec);--muted:light-dark(#4a6457,#9fbcad);--line:light-dark(#d5e3da,#24503a);--pink:light-dark(#c92a64,#ff7aa6);--purple:light-dark(#5a3a9c,#bba4f2);--leaf:#b7ec7a;--soft:light-dark(#f2f7f3,#163a28)}
+   IDEA a bench top per class: leaf-green with cells for Biology, stained-slide violet with membranes for AP Biology, blueprint with gears for Mechatronics
+   PICTURE the working board itself; a moving header strip (DNA, lipid bilayer, gear train) and a stopwatch dial
+   COLOUR per class ground + white cards; eosin pink / coral / safety orange as the one sharp accent
+   TYPE Lexend for biology, Chakra Petch for engineering, Atkinson Hyperlegible for reading
+   LAYOUT board: header with class tabs, Do Now left over two rows, timer + agenda right, three cards along the foot; phone: one column */
+:root{color-scheme:light dark}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-c=bio]{--g:#0f5b3c;--acc:#d6336c;--acc2:#5a3a9c;--hi:#b7ec7a;--disp:Lexend;--r:18px}
+body[data-c=ap]{--g:#2e1f66;--acc:#e5486f;--acc2:#0f7c83;--hi:#ffb3c6;--disp:Lexend;--r:18px}
+body[data-c=mech]{--g:#13509e;--acc:#f26a10;--acc2:#13509e;--hi:#ffb066;--disp:"Chakra Petch";--r:6px}
+body{--ground:light-dark(var(--g),color-mix(in srgb,var(--g) 38%,#040607));--card:light-dark(#fff,color-mix(in srgb,var(--g) 28%,#0b0e10));--ink:light-dark(#141c18,#eef3f0);--muted:light-dark(#566760,#a8b8b0);--line:light-dark(#dfe6e2,color-mix(in srgb,var(--g) 35%,#3a4246));--soft:light-dark(#f3f6f4,color-mix(in srgb,var(--g) 30%,#1c2124));--acct:light-dark(var(--acc),color-mix(in srgb,var(--acc) 70%,#fff));--acc2t:light-dark(var(--acc2),color-mix(in srgb,var(--acc2) 45%,#fff))}
 *{box-sizing:border-box;min-width:0}
 html{font-size:16px}
-body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.disp{font-family:Lexend,system-ui,sans-serif;letter-spacing:-.02em;margin:0}
-button,input,textarea{font:inherit;color:inherit}
+body{margin:0;background-color:var(--ground);color:var(--ink);font:1rem/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;transition:background-color .5s;display:flex;flex-direction:column;min-height:100%}
+h1,h2{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--soft);padding:0 .9em;font-weight:700}
-button:hover{border-color:var(--pink)}
-button:focus-visible,input:focus-visible,textarea:focus-visible,.ag li:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
-header{background:var(--band);color:#fff;position:relative;padding:14px max(2vw,16px) 30px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;overflow:hidden}
-.who{flex:1 1 280px}
-.who h1{font-size:clamp(28px,2.6rem,60px);line-height:1.05}
-.who p{margin:2px 0 0;color:#cfe8d9;font-size:1.15rem}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.ag li:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+svg.i{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{color:#fff;position:relative;padding:14px max(2vw,16px) 46px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
+.who{flex:1 1 260px}
+.who h1{font:700 clamp(28px,2.7rem,64px)/1.05 var(--disp),sans-serif;letter-spacing:-.02em}
+.who p{margin:2px 0 0;color:#ffffffc8;font-size:1.15rem}
+.tabs{display:flex;gap:4px;background:#00000030;border:1px solid #ffffff26;border-radius:999px;padding:4px;flex-wrap:wrap}
+.tabs button{border:0;border-radius:999px;background:none;color:#fff;display:flex;align-items:center;gap:8px;font-size:1.05rem;padding:0 1.1em;min-height:48px}
+.tabs button i{width:.8em;height:.8em;border-radius:50%;flex:none;border:2px solid #fff8}
+.tabs button[aria-pressed=true]{background:#fff;color:#141c18}
+.voice{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#00000030;border:1px solid #ffffff33;border-radius:14px;padding:4px 14px;color:#fff;min-height:56px}
+.voice b{font:700 1.7rem/1 var(--disp),sans-serif;color:var(--hi)}
+.voice span{font-size:.85rem;white-space:nowrap}
 .when{text-align:right}
-.clock{font-family:Lexend,sans-serif;font-weight:700;font-size:clamp(32px,3.4rem,80px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.date{color:#cfe8d9;font-size:1.15rem;white-space:nowrap}
-.tools{display:flex;gap:8px;flex-wrap:wrap}
-.tools button{background:#ffffff1a;border-color:#ffffff40;color:#fff}
-.voice{display:flex;flex-direction:column;align-items:center;gap:2px;background:#ffffff14;border:1px solid #ffffff33;border-radius:12px;padding:6px 14px;min-height:44px}
-.voice b{font-family:Lexend,sans-serif;font-size:1.6rem;line-height:1;color:var(--leaf)}
-.voice span{font-size:.85rem;color:#e3f3ea;white-space:nowrap}
-.helix{position:absolute;left:0;right:0;bottom:2px;height:26px;overflow:hidden;opacity:.85;pointer-events:none}
-.helix svg{height:26px;width:200%;animation:drift 40s linear infinite}
-@keyframes drift{to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.helix svg{animation:none}}
-main{padding:14px max(2vw,16px) 16px;display:grid;gap:14px}
-.card{background:var(--card);border-radius:16px;padding:16px 20px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 2px 0 #0002}
-.card h2{font-size:1.05rem;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;white-space:nowrap}
-.card h2 i{width:12px;height:12px;border-radius:50%;background:var(--pink);flex:none}
-.card h2 small{margin-left:auto;white-space:normal;font:400 .9rem "Atkinson Hyperlegible",sans-serif;color:var(--muted)}
-.fit{flex:1;overflow:hidden;font-family:Lexend,sans-serif;font-weight:600;line-height:1.22;margin:0;white-space:pre-line;font-size:1.6rem}
-#tgt .fit{color:var(--purple)}
-.note{font-size:.9rem;color:var(--muted);margin:6px 0 0}
+.clock{font:700 clamp(32px,3.5rem,84px)/1 var(--disp),sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
+.date{color:#ffffffc8;font-size:1.1rem;white-space:nowrap}
+.next{color:var(--hi);font-size:.95rem;white-space:nowrap}
+.tools{display:flex;gap:8px}
+.tools button{background:#00000030;border-color:#ffffff40;color:#fff;display:flex;align-items:center;gap:8px}
+.strip{position:absolute;left:0;right:0;bottom:6px;height:30px;overflow:hidden;pointer-events:none}
+.strip svg{display:block}
+.safe{margin:0 max(2vw,16px);border-radius:var(--r);padding:8px;background:repeating-linear-gradient(-45deg,var(--acc) 0 18px,#141c18 18px 36px);display:flex;justify-content:center}
+.safe[hidden]{display:none}
+.safe span{background:#141c18;color:#fff;font:700 1.35rem/1.2 var(--disp),sans-serif;padding:6px 18px;border-radius:calc(var(--r) - 6px);text-align:center}
+main{flex:1;padding:14px max(2vw,16px) 16px;display:grid;gap:14px}
+.card{background:var(--card);border-radius:var(--r);padding:16px 20px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 1px 0 #0003,0 8px 24px -16px #0008}
+.card h2{font:600 1.1rem/1.2 var(--disp),sans-serif;color:var(--muted);display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.ic{width:2.1rem;height:2.1rem;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acct);flex:none}
+body[data-c=mech] .ic{border-radius:6px}
+.hot .ic{background:var(--acc);color:#fff}
+.hot{color:var(--acct)!important}
+.card h2 small{margin-left:auto;font:400 .9rem "Atkinson Hyperlegible",sans-serif;color:var(--muted)}
+.fit{flex:1;overflow:hidden;font-family:var(--disp),sans-serif;font-weight:600;line-height:1.22;margin:0;white-space:pre-line;font-size:1.6rem}
+#tgt .fit{color:var(--acc2t)}
 .ag{list-style:none;margin:0;padding:0;counter-reset:a;flex:1;overflow:hidden;font-size:1.35rem}
 .ag li{counter-increment:a;display:flex;gap:12px;align-items:baseline;padding:.32em 0;border-bottom:1px solid var(--line);cursor:pointer;border-radius:6px}
-.ag li::before{content:counter(a);font:700 .8em Lexend,sans-serif;color:#fff;background:var(--purple);border-radius:50%;width:1.6em;height:1.6em;display:grid;place-items:center;flex:none;transform:translateY(-.1em)}
+.ag li::before{content:counter(a);font:700 .8em var(--disp),sans-serif;color:#fff;background:var(--acc2);border-radius:50%;width:1.6em;height:1.6em;display:grid;place-items:center;flex:none;transform:translateY(-.1em)}
+body[data-c=mech] .ag li::before{border-radius:4px}
 .ag li.done{color:var(--muted);text-decoration:line-through}
-.ag li.done::before{background:var(--muted)}
+.ag li.done::before{content:"✓";background:var(--muted)}
 .timer{flex-direction:row;align-items:center;gap:18px}
-.ring{position:relative;height:100%;max-height:15rem;aspect-ratio:1;flex:none;min-height:150px}
+.ring{position:relative;height:100%;max-height:16rem;aspect-ratio:1;flex:none;min-height:150px;container-type:size}
 .ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:9}
-.ring .tr{stroke:var(--line)}
-.ring .pr{stroke:var(--pink);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
-.ring output{position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(30px,3.2rem,90px)/1 Lexend,sans-serif;font-variant-numeric:tabular-nums}
-.timer.done .ring output{color:var(--pink);animation:blink 1s steps(2) infinite}
+.ring circle{fill:none;stroke-width:8}
+.ring .tr{stroke:var(--soft)}
+.ring .pr{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.ring line{stroke:var(--muted);stroke-width:.8;opacity:.6}
+.ring line.maj{stroke-width:1.6;opacity:.9}
+.ring output{position:absolute;inset:0;display:grid;place-items:center;font:700 27cqh/1 var(--disp),sans-serif;font-variant-numeric:tabular-nums}
+.timer.low .ring output{color:var(--acct)}
+.timer.done .ring output{color:var(--acct);animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:.2}}
 .tc{display:flex;flex-direction:column;gap:8px;flex:1}
 .tc .row{display:flex;flex-wrap:wrap;gap:6px}
 .tc .row button{flex:1 1 3.6em;padding:0 .3em;white-space:nowrap}
-#go{background:var(--pink);color:#fff;border-color:var(--pink);font-size:1.2rem}
+#go{background:var(--acc);color:#fff;border-color:var(--acc);font-size:1.2rem}
 .foot{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
-.word b{font:700 clamp(24px,2rem,56px)/1.1 Lexend,sans-serif;color:var(--purple)}
-.word em{font-style:normal;color:var(--muted);font-size:.95rem;display:block;margin-top:2px}
-.word p,.fact p{margin:4px 0 0;font-size:1.15rem}
+.word b{font:700 1.75em/1.1 var(--disp),sans-serif;color:var(--acc2t)}
+.word em{font-style:normal;color:var(--muted);font-size:.85em;display:block;margin-top:2px}
+.foot .card{font-size:1.15rem}
+.foot .card h2{font-size:1.1rem}
+.word p,.fact p{margin:4px 0 0;font-size:1em}
 .fact{cursor:pointer}
-.rem ul{margin:0;padding-left:1.1em;font-size:1.15rem}
+.rem ul{margin:0;padding-left:1.1em;font-size:1em}
 .rem li{margin:.05em 0}
-.count{display:flex;align-items:baseline;gap:10px;background:var(--soft);border-radius:10px;padding:6px 12px;margin-bottom:6px;font-size:1.1rem}
-.count b{font:700 1.6rem Lexend,sans-serif;color:var(--pink);white-space:nowrap}
+.count{display:flex;align-items:baseline;gap:10px;background:var(--soft);border-radius:10px;padding:6px 12px;margin-bottom:6px;font-size:.95em}
+.count b{font:700 1.45em var(--disp),sans-serif;color:var(--acct);white-space:nowrap}
 @media(min-width:900px) and (min-height:560px){
 html{font-size:clamp(14px,1.04vw,42px);height:100%}
-body{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
-main{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1.05fr) minmax(0,.7fr) minmax(0,.95fr);grid-template-areas:"do timer" "do agenda" "tgt agenda" "foot foot";min-height:0}
+body{height:100%}
+main{min-height:0;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1.05fr) minmax(0,.7fr) minmax(0,1.1fr);grid-template-areas:"do timer" "do agenda" "tgt agenda" "foot foot"}
 #do{grid-area:do}#timer{grid-area:timer}#agenda{grid-area:agenda}#tgt{grid-area:tgt}.foot{grid-area:foot;grid-template-columns:repeat(3,minmax(0,1fr))}
-.foot .card{overflow:auto}
+.foot .card{overflow:hidden}
 }
-@media(max-width:899px),(max-height:559px){.fit{font-size:1.5rem}#do .fit{font-size:1.9rem;min-height:5em}.timer{flex-wrap:wrap}.ring{height:170px}}
-@media(max-width:600px){.when{text-align:left}.timer{flex-direction:column;align-items:stretch}.ring{align-self:center}}
-.ov{position:fixed;inset:0;background:#031009cc;display:none;place-items:center;padding:16px;z-index:9}
+@media(max-width:899px),(max-height:559px){#do .fit{font-size:1.9rem;min-height:5em}.timer{flex-wrap:wrap}.ring{height:170px}}
+@media(max-width:600px){.when{text-align:left}.timer{flex-direction:column;align-items:stretch}.ring{align-self:center}.tools .lbl{display:none}.tabs{border-radius:18px}.tabs button{padding:0 .8em;font-size:.95rem}}
+.ov{position:fixed;inset:0;background:#030806cc;display:none;place-items:center;padding:16px;z-index:9}
 .ov.on{display:grid}
-.dlg{background:var(--card);color:var(--ink);border-radius:18px;padding:22px;width:min(900px,100%);max-height:100%;overflow:auto}
-.dlg h2{font-size:1.6rem;margin-bottom:10px}
+.dlg{background:var(--card);color:var(--ink);border-radius:18px;padding:22px;width:min(920px,100%);max-height:100%;overflow:auto}
+.dlg h2{font:700 1.6rem var(--disp),sans-serif;margin-bottom:12px}
 .form{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .form label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.95rem}
 .form .w{grid-column:1/-1}
-.form input,.form textarea{font-size:16px;font-weight:400;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.form input,.form textarea,.form select{font-size:16px;font-weight:400;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);min-height:44px}
 .form textarea{min-height:5.5em;resize:vertical}
 .form span{font-weight:400;color:var(--muted);font-size:.85rem}
+.inl{display:flex;gap:8px}.inl input{flex:1}
+details{grid-column:1/-1;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+summary{font-weight:700;cursor:pointer;min-height:32px}
+.srow{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
+.srow input{width:9em}.srow select{flex:1}
 @media(max-width:600px){.form{grid-template-columns:minmax(0,1fr)}}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.acts .pri{background:var(--pink);color:#fff;border-color:var(--pink)}
+.acts .pri{background:var(--acc);color:#fff;border-color:var(--acc)}
 .acts .sp{flex:1}
 .pick{text-align:center;padding:40px 22px}
-.pick .name{font:700 clamp(48px,8rem,200px)/1.05 Lexend,sans-serif;color:var(--purple);margin:16px 0 26px;overflow-wrap:anywhere}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#031009;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10}
+.pick .name{font:700 clamp(48px,8rem,200px)/1.05 var(--disp),sans-serif;color:var(--acc2t);margin:16px 0 26px;overflow-wrap:anywhere}
+.note{font-size:.9rem;color:var(--muted);margin:6px 0 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#030806;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10}
 .toast.on{opacity:1}
 </style>
 </head>
-<body>
+<body data-c="bio">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+</svg>
 <header>
-  <div class="who"><h1 id="cls">Biology</h1><p id="sub">Room 214 · Period 2</p></div>
+  <div class="who"><h1 id="cls">Biology</h1><p id="sub">Room 214 · Period 1</p></div>
+  <div class="tabs" id="tabs" role="group" aria-label="Class"></div>
   <button class="voice" id="voice" title="Tap to change the voice level"><b id="vl">0</b><span id="vt">Silent</span></button>
-  <div class="when"><div class="clock" id="clock">8:00 AM</div><div class="date" id="date">Friday, December 11</div></div>
-  <div class="tools"><button id="bEdit">Edit plan</button><button id="bPick">Pick a student</button><button id="bFull">Full screen</button></div>
-  <div class="helix" aria-hidden="true"><svg id="helix" preserveAspectRatio="none"></svg></div>
+  <div class="when"><div class="clock" id="clock">8:00 AM</div><div class="date" id="date"></div><div class="next" id="next"></div></div>
+  <div class="tools"><button id="bEdit"><svg class="i"><use href="#i-pen"/></svg><span class="lbl">Edit</span></button><button id="bPick"><svg class="i"><use href="#i-user"/></svg><span class="lbl">Pick</span></button><button id="bFull" aria-label="Full screen" title="Full screen"><svg class="i"><use href="#i-full"/></svg></button></div>
+  <div class="strip" aria-hidden="true"><svg id="strip" height="30"></svg></div>
 </header>
+<div class="safe" id="safe" hidden><span id="safeT"></span></div>
 <main>
-  <section class="card" id="do"><h2><i></i>Do now<small id="dayNote"></small></h2><p class="fit" id="doT"></p></section>
+  <section class="card" id="do"><h2 class="hot"><span class="ic"><svg class="i"><use href="#i-pen"/></svg></span>Do now<small id="dayNote"></small></h2><p class="fit" id="doT"></p></section>
   <section class="card timer" id="timer" aria-label="Timer">
-    <div class="ring"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="44"/><circle class="pr" id="prog" cx="50" cy="50" r="44"/></svg><output id="tOut">5:00</output></div>
+    <div class="ring"><svg viewBox="0 0 100 100" id="dial"><circle class="tr" cx="50" cy="50" r="41"/><circle class="pr" id="prog" cx="50" cy="50" r="41"/></svg><output id="tOut">5:00</output></div>
     <div class="tc">
       <div class="row" id="presets"></div>
       <div class="row"><button id="minus" aria-label="Subtract one minute">−1 min</button><button id="plus" aria-label="Add one minute">+1 min</button></div>
       <div class="row"><button id="go">Start</button><button id="reset">Reset</button></div>
     </div>
   </section>
-  <section class="card" id="agenda"><h2><i style="background:var(--purple)"></i>Today's agenda<small>tap an item when it's done</small></h2><ol class="ag" id="agL"></ol></section>
-  <section class="card" id="tgt"><h2><i style="background:var(--purple)"></i>Learning target</h2><p class="fit" id="tgtT"></p></section>
+  <section class="card" id="agenda"><h2><span class="ic"><svg class="i"><use href="#i-list"/></svg></span>Today's agenda<small>tap an item when it's done</small></h2><ol class="ag" id="agL"></ol></section>
+  <section class="card" id="tgt"><h2><span class="ic"><svg class="i"><use href="#i-target"/></svg></span>Learning target</h2><p class="fit" id="tgtT"></p></section>
   <div class="foot">
-    <section class="card word"><h2><i style="background:var(--leaf)"></i>Word of the day</h2><b id="wT"></b><em id="wR"></em><p id="wD"></p></section>
-    <section class="card fact" id="fact" title="Tap for another fact"><h2><i style="background:var(--leaf)"></i>Biology fact<small>tap for another</small></h2><p id="fT"></p></section>
-    <section class="card rem"><h2><i></i>Reminders &amp; homework</h2><div class="count" id="count" hidden></div><ul id="remL"></ul></section>
+    <section class="card word"><h2><span class="ic"><svg class="i"><use href="#i-book"/></svg></span><span id="wLbl">Word of the day</span></h2><b id="wT"></b><em id="wR"></em><p id="wD"></p></section>
+    <section class="card fact" id="fact" title="Tap for another fact"><h2><span class="ic"><svg class="i"><use href="#i-bulb"/></svg></span><span id="fLbl">Biology fact</span><small>tap for another</small></h2><p id="fT"></p></section>
+    <section class="card rem"><h2><span class="ic"><svg class="i"><use href="#i-bell"/></svg></span>Reminders &amp; homework</h2><div class="count" id="count" hidden></div><ul id="remL"></ul></section>
   </div>
 </main>
 
@@ -136,16 +174,21 @@ main{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:minm
     <h2 id="eh">Edit the plan</h2>
     <div class="form">
       <label>Plan for date<input type="date" id="fDate" required><span>Write plans ahead; the board shows today's, or carries the last one forward.</span></label>
-      <label>Class name<input id="fCls" maxlength="60"></label>
-      <label class="w">Line under the class name<input id="fSub" maxlength="80" placeholder="Room 214 · Period 2"></label>
+      <label>Class name<input id="fName" maxlength="40"></label>
+      <label class="w">Line under the class name<input id="fSub" maxlength="80" placeholder="Room 214 · Period 1"></label>
       <label class="w">Do now / bell ringer<textarea id="fDo"></textarea></label>
       <label class="w">Learning target<input id="fTgt" placeholder="I can…"></label>
       <label>Agenda<textarea id="fAg"></textarea><span>One item per line</span></label>
       <label>Reminders &amp; homework<textarea id="fHw"></textarea><span>One item per line</span></label>
-      <label>Countdown to<input id="fEvN" placeholder="Unit 3 test"></label>
+      <label>Countdown to<input id="fEvN" placeholder="Unit test"></label>
       <label>Countdown date<input type="date" id="fEvD"></label>
-      <label class="w">Word of the day (optional)<input id="fWord" placeholder="Turgor pressure: pressure of water pushing against a plant cell wall"><span>Leave blank to use the built-in word. Write the term, a colon, then the definition.</span></label>
-      <label class="w">Class roster for the student picker<textarea id="fRos"></textarea><span>One name per line. Saved on this computer only.</span></label>
+      <label class="w">Safety banner (optional)<span class="inl"><input id="fSafe"><button type="button" id="fSafeStd">Use lab-day reminder</button></span><span>Shows a striped banner across the board. Leave blank to hide it.</span></label>
+      <label class="w">Word of the day (optional)<input id="fWord" placeholder="Term: definition"><span>Leave blank to use the built-in word. Write the term, a colon, then the definition.</span></label>
+      <label class="w">Roster for this class<textarea id="fRos"></textarea><span>One name per line, for the student picker. Saved on this computer only.</span></label>
+      <details id="schedBox"><summary>Bell schedule: switch classes automatically</summary>
+        <p class="note">At each start time the board switches to that class. You can still tap a class tab any time.</p>
+        <div id="sched"></div><button type="button" id="sAdd">Add a period</button>
+      </details>
     </div>
     <div class="acts"><button type="submit" class="pri">Save</button><button type="button" id="eCancel">Cancel</button><span class="sp"></span><button type="button" id="eClear">Clear this date</button></div>
   </form>
@@ -158,7 +201,14 @@ main{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:minm
 <script>
 {
 const $=id=>document.getElementById(id);
-const WORDS=[
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>keyOf(new Date());
+const addDays=(k,n)=>{const d=parseKey(k);d.setDate(d.getDate()+n);return keyOf(d)};
+const lines=s=>(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const doy=()=>{const n=new Date();return Math.floor((n-new Date(n.getFullYear(),0,0))/864e5)};
+const BIO_W=[
 ["Homeostasis","Greek homoios “similar” + stasis “standing”","The process by which an organism keeps its internal conditions, such as temperature and pH, stable."],
 ["Osmosis","Greek ōsmos “a push”","The diffusion of water across a selectively permeable membrane, from higher to lower water concentration."],
 ["Diffusion","Latin diffundere “to spread out”","The movement of particles from an area of higher concentration to an area of lower concentration."],
@@ -197,7 +247,7 @@ const WORDS=[
 ["Heterozygous","Greek heteros “different” + zygon “yoke”","Having two different alleles for a gene, such as Bb."],
 ["Dominant allele","Latin dominari “to rule”","An allele whose trait shows whenever it is present."],
 ["Recessive allele","Latin recedere “to go back”","An allele whose trait shows only when two copies are present."]];
-const FACTS=[
+const BIO_F=[
 "If you uncoiled the DNA in one human cell, it would stretch about 2 meters.",
 "Red blood cells live about 120 days, and your body makes roughly 2 million new ones every second.",
 "The human body contains about 30 trillion human cells, and about as many bacterial cells.",
@@ -226,85 +276,266 @@ const FACTS=[
 "Viruses are not made of cells and can reproduce only inside a host cell.",
 "Tardigrades can survive drying out completely, then revive when water returns.",
 "The cells lining your stomach are replaced every few days."];
+const AP_W=[
+["Hydrogen bond","Unit 1 · Chemistry of life","A weak attraction between a slightly positive hydrogen atom and a slightly negative atom such as oxygen or nitrogen."],
+["Dehydration synthesis","Unit 1 · Chemistry of life","A reaction that joins monomers into a polymer by removing a water molecule."],
+["Hydrolysis","Unit 1 · Chemistry of life","A reaction that breaks a polymer into monomers by adding water."],
+["Water potential","Unit 2 · Cell structure and function","The tendency of water to move from one area to another; water moves from higher to lower water potential (Ψ)."],
+["Endosymbiotic theory","Unit 2 · Cell structure and function","The idea that mitochondria and chloroplasts descended from prokaryotes engulfed by an ancestral cell."],
+["Surface area-to-volume ratio","Unit 2 · Cell structure and function","As a cell grows, its volume increases faster than its surface area, limiting how well it can exchange materials."],
+["Chemiosmosis","Unit 3 · Cellular energetics","Using the energy of a proton (H⁺) gradient across a membrane to make ATP as protons flow through ATP synthase."],
+["Electron transport chain","Unit 3 · Cellular energetics","A series of membrane proteins that pass electrons to a final acceptor and use the released energy to pump protons."],
+["Calvin cycle","Unit 3 · Cellular energetics","The light-independent reactions in the chloroplast stroma that use ATP and NADPH to fix CO₂ into sugar."],
+["Photorespiration","Unit 3 · Cellular energetics","A wasteful pathway in which rubisco binds O₂ instead of CO₂, more common in hot, dry conditions."],
+["Competitive inhibition","Unit 3 · Cellular energetics","An inhibitor binds an enzyme's active site and blocks the substrate; raising substrate concentration can overcome it."],
+["Allosteric regulation","Unit 3 · Cellular energetics","A molecule binds an enzyme somewhere other than the active site, changing its shape and activity."],
+["Gibbs free energy","Unit 3 · Cellular energetics","The energy available to do work; reactions with a negative ΔG release energy and can occur spontaneously."],
+["Signal transduction","Unit 4 · Cell communication and cell cycle","The series of steps that converts a signal received at a cell's surface into a response inside the cell."],
+["Second messenger","Unit 4 · Cell communication and cell cycle","A small molecule, such as cAMP or Ca²⁺, that relays and amplifies a signal inside the cell."],
+["G protein-coupled receptor","Unit 4 · Cell communication and cell cycle","A membrane receptor that activates a G protein when a signal molecule binds, starting a signaling cascade."],
+["Negative feedback","Unit 4 · Cell communication and cell cycle","A response that counteracts a change, returning a system toward its set point."],
+["Positive feedback","Unit 4 · Cell communication and cell cycle","A response that amplifies a change, such as contractions strengthening during childbirth."],
+["Apoptosis","Unit 4 · Cell communication and cell cycle","Programmed cell death, an orderly process a cell uses to self-destruct."],
+["Cyclin","Unit 4 · Cell communication and cell cycle","A protein whose concentration rises and falls during the cell cycle, activating cyclin-dependent kinases (CDKs)."],
+["Nondisjunction","Unit 5 · Heredity","Failure of chromosomes or chromatids to separate properly during meiosis, giving gametes an abnormal chromosome number."],
+["Linked genes","Unit 5 · Heredity","Genes located close together on the same chromosome that tend to be inherited together."],
+["Chi-square test","Unit 5 · Heredity","A statistical test that compares observed and expected results to decide whether differences are due to chance."],
+["Operon","Unit 6 · Gene expression and regulation","A cluster of prokaryotic genes controlled by one promoter and operator, such as the lac operon."],
+["RNA splicing","Unit 6 · Gene expression and regulation","Removing introns from pre-mRNA and joining the exons before the mRNA leaves the nucleus."],
+["Gel electrophoresis","Unit 6 · Gene expression and regulation","A technique that separates DNA fragments by size as they move through a gel toward the positive electrode."],
+["PCR","Unit 6 · Gene expression and regulation","Polymerase chain reaction: a technique that makes millions of copies of a specific DNA sequence."],
+["Epigenetics","Unit 6 · Gene expression and regulation","Changes in gene expression that do not change the DNA sequence, such as DNA methylation."],
+["Hardy-Weinberg equilibrium","Unit 7 · Natural selection","A model in which allele frequencies stay constant when no evolution occurs: p² + 2pq + q² = 1."],
+["Genetic drift","Unit 7 · Natural selection","Random changes in allele frequencies, with the strongest effects in small populations."],
+["Bottleneck effect","Unit 7 · Natural selection","Genetic drift that follows a sharp drop in population size, reducing genetic variation."],
+["Founder effect","Unit 7 · Natural selection","Genetic drift that occurs when a few individuals start a new population."],
+["Reproductive isolation","Unit 7 · Natural selection","Barriers that prevent two groups from interbreeding, a key step in speciation."],
+["Clade","Unit 7 · Natural selection","A group made up of a common ancestor and all of its descendants."],
+["Keystone species","Unit 8 · Ecology","A species whose effect on its community is much larger than its abundance would suggest."],
+["Net primary productivity","Unit 8 · Ecology","The energy producers store as biomass after subtracting what they use in respiration (NPP = GPP − R)."],
+["Logistic growth","Unit 8 · Ecology","Population growth that slows as the population nears carrying capacity, forming an S-shaped curve."],
+["Trophic cascade","Unit 8 · Ecology","Effects that ripple down a food web when a top predator is added or removed."]];
+const AP_F=[
+"ATP synthase is a rotary motor: protons flowing through it spin part of the enzyme, and each turn makes ATP.",
+"Aerobic respiration yields about 30–32 ATP per glucose; older textbooks said 36–38.",
+"Rubisco, the enzyme that fixes CO₂ in the Calvin cycle, is thought to be the most abundant protein on Earth.",
+"Peter Mitchell proposed chemiosmosis in 1961 and won the 1978 Nobel Prize in Chemistry for it.",
+"Each G3P the Calvin cycle exports costs 3 CO₂, 9 ATP and 6 NADPH.",
+"François Jacob and Jacques Monod described the lac operon and shared the 1965 Nobel Prize.",
+"Kary Mullis invented PCR in 1983 and won the 1993 Nobel Prize in Chemistry.",
+"Jennifer Doudna and Emmanuelle Charpentier won the 2020 Nobel Prize in Chemistry for CRISPR-Cas9 gene editing.",
+"Humans have 23 pairs of chromosomes; dogs have 39 pairs.",
+"In most body cells, telomeres shorten with each division; telomerase, active in stem cells and many cancers, rebuilds them.",
+"G. H. Hardy and Wilhelm Weinberg each published the Hardy-Weinberg principle independently in 1908.",
+"People heterozygous for the sickle cell allele have some protection against malaria, a classic heterozygote advantage.",
+"The Meselson-Stahl experiment (1958) showed that DNA replication is semiconservative.",
+"In 1944, Avery, MacLeod and McCarty identified DNA as Griffith's “transforming principle.”",
+"Hershey and Chase (1952) used radioactive phosphorus and sulfur to show that DNA is the genetic material of phage T2.",
+"CAM plants, such as pineapples and many cacti, open their stomata at night to save water.",
+"Each water molecule can form up to four hydrogen bonds with its neighbors.",
+"Peter and Rosemary Grant measured a rise in average finch beak depth after the 1977 drought on Daphne Major.",
+"Most cases of Down syndrome result from nondisjunction of chromosome 21.",
+"Lynn Margulis championed the endosymbiotic theory in a 1967 paper.",
+"Barbara McClintock discovered transposons, “jumping genes,” in maize and won the 1983 Nobel Prize.",
+"Hartwell, Hunt and Nurse shared the 2001 Nobel Prize for discovering how cyclins and CDKs control the cell cycle.",
+"About a third of approved drugs act on G protein-coupled receptors.",
+"Earl Sutherland won the 1971 Nobel Prize for discovering cAMP, the first known second messenger."];
+const MECH_W=[
+["Actuator","Mechanical","A device that turns a control signal into motion, such as a motor, solenoid or cylinder."],
+["Sensor","Electrical","A device that measures a physical quantity, like light, distance or temperature, and turns it into a signal."],
+["Servo motor","Controls","A motor with built-in position feedback that moves to and holds a commanded angle."],
+["Stepper motor","Mechanical","A motor that turns in fixed steps, allowing precise positioning without a feedback sensor."],
+["PWM","Electrical","Pulse-width modulation: switching power on and off quickly, with the on-time setting the average output."],
+["Duty cycle","Electrical","The percentage of each PWM period that the signal is on."],
+["Microcontroller","Programming","A small computer on one chip that reads inputs, runs a program and controls outputs."],
+["H-bridge","Electrical","A circuit of four switches that lets a DC motor run in either direction."],
+["Closed-loop control","Controls","A control system that uses sensor feedback to correct its output."],
+["Open-loop control","Controls","A control system that acts without measuring the result, such as a toaster on a timer."],
+["PID control","Controls","Feedback control that combines proportional, integral and derivative terms to reduce error."],
+["Encoder","Electrical","A sensor that measures the rotation or position of a shaft."],
+["Torque","Mechanical","A twisting force that causes rotation, measured in newton-meters (N·m)."],
+["Gear ratio","Mechanical","The ratio of output gear teeth to input gear teeth; it trades speed for torque."],
+["Ohm's law","Electrical","Voltage equals current times resistance: V = I × R."],
+["Voltage","Electrical","The electrical pressure that pushes current through a circuit, measured in volts (V)."],
+["Current","Electrical","The rate of flow of electric charge, measured in amperes (A)."],
+["Resistor","Electrical","A component that limits the flow of current, measured in ohms (Ω)."],
+["Transistor","Electrical","A semiconductor device that acts as an electronic switch or amplifier."],
+["Relay","Electrical","An electrically operated switch that lets a small signal control a larger circuit."],
+["Solenoid","Mechanical","A coil that creates a magnetic field to push or pull a plunger in a straight line."],
+["Pneumatics","Fluid power","Using compressed air to transmit power and create motion."],
+["Hydraulics","Fluid power","Using pressurized liquid, usually oil, to transmit power and create large forces."],
+["PLC","Programming","Programmable logic controller: a rugged industrial computer that controls machines and processes."],
+["Ladder logic","Programming","A graphical programming language for PLCs that looks like relay wiring diagrams."],
+["Analog-to-digital converter","Electrical","A circuit that turns a varying voltage into a number a microcontroller can use."],
+["Limit switch","Electrical","A switch triggered by the motion of a machine part, often used to detect the end of travel."],
+["End effector","Mechanical","The tool at the end of a robot arm, such as a gripper, welder or suction cup."],
+["Degrees of freedom","Mechanical","The number of independent ways a mechanism can move."],
+["Pull-up resistor","Electrical","A resistor that holds an input at a high voltage when nothing else is driving it."],
+["Debouncing","Programming","Filtering out the rapid flickers of a mechanical switch so one press counts once."],
+["Capacitor","Electrical","A component that stores and releases electrical energy in an electric field."],
+["Diode","Electrical","A component that lets current flow in only one direction."],
+["Tolerance","Mechanical","The allowed amount of variation in a part's dimension."],
+["Boolean logic","Programming","Logic using true/false values and operators such as AND, OR and NOT."],
+["Mechanical advantage","Mechanical","The factor by which a machine multiplies the input force."]];
+const MECH_F=[
+"The word “mechatronics” was coined in 1969 by Tetsuro Mori, an engineer at Yaskawa Electric in Japan.",
+"Unimate, the first industrial robot, went to work on a General Motors assembly line in 1961.",
+"The first PLC, the Modicon 084, was built in 1968 to replace walls of relays in car factories.",
+"Ladder logic is drawn to look like the relay wiring diagrams that electricians already knew.",
+"Georg Ohm published the relationship between voltage, current and resistance in 1827.",
+"A gear train that cuts speed by 4× multiplies torque by about 4×, minus friction losses.",
+"A hobby servo reads a pulse about every 20 ms; a pulse of roughly 1–2 ms sets its angle.",
+"James Watt's centrifugal governor (1788) was an early feedback control system for steam engines.",
+"Factory compressed-air systems commonly run at about 90 psi, roughly 6 bar.",
+"Hydraulics can produce huge forces because liquids barely compress (Pascal's principle).",
+"The transistor was invented at Bell Labs in 1947 by Bardeen, Brattain and Shockley.",
+"A stepper motor with 200 steps per revolution turns 1.8° per step.",
+"An LED without a current-limiting resistor can burn out almost instantly.",
+"Modern cars use dozens of microcontrollers to run everything from engines to windows.",
+"Arduino began in 2005 in Ivrea, Italy, as a tool for design students.",
+"The first Raspberry Pi went on sale in 2012.",
+"Kirchhoff's current law: the current flowing into a junction equals the current flowing out.",
+"A lever with a 4:1 arm ratio multiplies the input force by 4.",
+"A pull-up resistor keeps a button's input from “floating” when the button isn't pressed.",
+"A mechanical button can bounce, making and breaking contact many times within a few milliseconds.",
+"The word “robot” comes from Karel Čapek's 1920 play R.U.R., from the Czech robota, “forced labor.”",
+"Isaac Asimov introduced his Three Laws of Robotics in the 1942 story “Runaround.”",
+"Nicolas Minorsky analyzed PID control in 1922 while working on automatic ship steering.",
+"Numerical control, the ancestor of CNC machining, was demonstrated at MIT in 1952.",
+"Perseverance, the Mars rover, has a robotic arm about 2 meters long."];
+const CL={
+bio:{label:'Biology',sub:'Room 214 · Period 1',wLbl:'Word of the day',fLbl:'Biology fact',words:BIO_W,facts:BIO_F,safe:'Lab day: goggles on, hair tied back, no food or drink',
+ roster:"Amara\nBen\nCarlos\nDanielle\nEthan\nFatima\nGrace\nHiro\nIsabella\nJamal\nKayla\nLiam\nMaya\nNoah\nOlivia\nPriya",
+ sample:{doNow:"A raisin sits in a cup of water overnight.\nPredict what it will look like in the morning, and explain why using the word osmosis.",target:"I can explain how water moves into and out of cells by osmosis.",agenda:"Do Now: raisin prediction\nNotes: diffusion vs. osmosis\nLab: eggs in corn syrup and water\nExit ticket",hw:"Finish lab analysis questions 1–4\nBring a signed safety contract\nVocab quiz Friday",evName:"Unit 3 test",evDays:7,safe:''}},
+ap:{label:'AP Biology',sub:'Room 214 · Period 3',wLbl:'Term of the day',fLbl:'AP Bio fact',words:AP_W,facts:AP_F,safe:'Lab day: goggles and gloves on, no food or drink',
+ roster:"Aaliyah\nBrandon\nChloe\nDevin\nElena\nGabriel\nHannah\nIsaac\nJasmine\nKevin\nLeah\nMarcus\nNadia\nOwen",
+ sample:{doNow:"A poison makes the inner mitochondrial membrane leaky to protons.\nPredict what happens to ATP production and to oxygen use. Justify your prediction.",target:"I can explain how a proton gradient drives ATP synthesis by chemiosmosis.",agenda:"Do Now: leaky membrane prediction\nModel: electron transport chain\nFRQ practice: cellular respiration\nUnit 3 progress check review",hw:"Unit 3 progress check (multiple choice)\nRead about oxidative phosphorylation\nLab report draft due Monday",evName:"Unit 3 exam",evDays:5,safe:''}},
+mech:{label:'Mechatronics',sub:'Room 214 · Period 5',wLbl:'Term of the day',fLbl:'Engineering fact',words:MECH_W,facts:MECH_F,safe:'Shop day: safety glasses on, sleeves rolled up, no loose jewelry',
+ roster:"Andre\nBella\nCameron\nDiego\nEmily\nFinn\nGia\nHunter\nIvy\nJordan\nKai\nLogan\nMia\nNathan\nRiley",
+ sample:{doNow:"A motor spins a 12-tooth gear at 1,200 RPM. It meshes with a 48-tooth gear.\nHow fast does the 48-tooth gear turn, and what happens to the torque?",target:"I can calculate a gear ratio and predict how it changes speed and torque.",agenda:"Warm-up: gear ratio problem\nDemo: compound gear trains\nBuild: gearbox for the line-follower robot\nClean up and tool check",hw:"Finish the gear ratio worksheet\nEngineering notebook check Friday",evName:"Robot competition",evDays:14,safe:"Shop day: safety glasses on, sleeves rolled up, no loose jewelry"}}};
+const ORDER=['bio','ap','mech'];
 const VOICES=[["0","Silent"],["1","Whisper"],["2","Partner talk"],["3","Group talk"]];
-const pad=n=>String(n).padStart(2,'0');
-const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const parseKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
-const today=()=>keyOf(new Date());
-const addDays=(k,n)=>{const d=parseKey(k);d.setDate(d.getDate()+n);return keyOf(d)};
-const SAMPLE={doNow:"A raisin sits in a cup of water overnight.\nPredict what it will look like in the morning, and explain why using the word osmosis.",target:"I can explain how water moves into and out of cells by osmosis.",agenda:"Do Now: raisin prediction\nNotes: diffusion vs. osmosis\nLab: eggs in corn syrup and water\nExit ticket",hw:"Finish lab analysis questions 1–4\nBring a signed safety contract\nVocab quiz Friday",evName:"Unit 3 test",evDate:addDays(today(),7),word:""};
-const SAMPLE_ROSTER="Amara\nBen\nCarlos\nDanielle\nEthan\nFatima\nGrace\nHiro\nIsabella\nJamal\nKayla\nLiam\nMaya\nNoah\nOlivia\nPriya";
-let S={g:{cls:"Biology",sub:"Room 214 · Period 2",roster:SAMPLE_ROSTER,voice:0},days:{}};
-try{const raw=localStorage.getItem('bioDash.v1');if(raw){const p=JSON.parse(raw);S={g:{...S.g,...p.g},days:p.days||{}}}}catch(e){}
-const save=()=>{try{localStorage.setItem('bioDash.v1',JSON.stringify(S))}catch(e){toast("Couldn't save on this browser")}};
+let S={v:2,active:'bio',voice:0,schedule:[],cls:{}};
+const blank=k=>({name:CL[k].label,sub:CL[k].sub,roster:CL[k].roster,days:{}});
+try{
+  const raw=localStorage.getItem('classDash.v2');
+  if(raw){const p=JSON.parse(raw);S={...S,...p,cls:p.cls||{}}}
+  else{const old=localStorage.getItem('bioDash.v1');if(old){const p=JSON.parse(old);S.voice=(p.g&&p.g.voice)||0;S.cls.bio={name:(p.g&&p.g.cls)||'Biology',sub:(p.g&&p.g.sub)||'',roster:(p.g&&p.g.roster)||CL.bio.roster,days:p.days||{}}}}
+}catch(e){}
+ORDER.forEach(k=>{S.cls[k]={...blank(k),...(S.cls[k]||{})}});
+if(!CL[S.active])S.active='bio';
+if(!Array.isArray(S.schedule))S.schedule=[];
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)};
+const save=()=>{try{localStorage.setItem('classDash.v2',JSON.stringify(S))}catch(e){toast("Couldn't save on this browser")}};
+const cur=()=>S.cls[S.active],conf=()=>CL[S.active];
 function dayFor(k){
-  if(S.days[k])return{d:S.days[k],from:null};
-  const prev=Object.keys(S.days).filter(x=>x<k).sort().pop();
-  if(prev)return{d:S.days[prev],from:prev};
-  return{d:SAMPLE,from:'sample'};
+  const days=cur().days;
+  if(days[k])return{d:days[k],from:null};
+  const prev=Object.keys(days).filter(x=>x<k).sort().pop();
+  if(prev)return{d:days[prev],from:prev};
+  const s=conf().sample;return{d:{...s,evDate:addDays(today(),s.evDays)},from:'sample'};
 }
-const lines=s=>(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
-const doy=()=>{const n=new Date();return Math.floor((n-new Date(n.getFullYear(),0,0))/864e5)};
-let factI=(doy()*7)%FACTS.length;
+const factI={};ORDER.forEach((k,i)=>factI[k]=(doy()*7+i*3)%CL[k].facts.length);
+const board=()=>matchMedia('(min-width:900px) and (min-height:560px)').matches;
 function fit(el,max,min){
-  el.style.fontSize=max+'rem';
-  if(!matchMedia('(min-width:900px) and (min-height:560px)').matches){el.style.fontSize='';return}
-  let s=max;
+  if(!board()){el.style.fontSize='';return}
+  let s=max;el.style.fontSize=s+'rem';
   while(s>min&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)){s-=.1;el.style.fontSize=s.toFixed(2)+'rem'}
 }
-function fitAll(){fit($('doT'),4.2,1.3);fit($('tgtT'),2.2,1);fitList()}
 function fitList(){
-  const ol=$('agL');if(!matchMedia('(min-width:900px) and (min-height:560px)').matches){ol.style.fontSize='';return}
+  const ol=$('agL');if(!board()){ol.style.fontSize='';return}
   let s=1.9;ol.style.fontSize=s+'rem';
   while(s>.9&&ol.scrollHeight>ol.clientHeight+1){s-=.05;ol.style.fontSize=s.toFixed(2)+'rem'}
 }
+function fitFoot(){document.querySelectorAll('.foot .card').forEach(c=>{if(!board()){c.style.fontSize='';return}let s=1.25;c.style.fontSize=s+'rem';while(s>.75&&c.scrollHeight>c.clientHeight+1){s-=.05;c.style.fontSize=s.toFixed(2)+'rem'}})}
+const fitAll=()=>{fit($('doT'),4.2,1.3);fit($('tgtT'),2.2,1);fitList();fitFoot()};
+// Backgrounds and header strips
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const PAT={};
+function pattern(c){
+  if(PAT[c])return PAT[c];seed=11;let w,h,s='';
+  if(c==='bio'){w=h=280;for(let i=0;i<7;i++){const rx=16+rnd()*20,ry=rx*(.65+rnd()*.25),x=rx+6+rnd()*(w-2*rx-12),y=rx+6+rnd()*(h-2*rx-12),a=(rnd()*180)|0;
+    s+=`<g transform="rotate(${a} ${x.toFixed(0)} ${y.toFixed(0)})"><ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${rx.toFixed(0)}" ry="${ry.toFixed(0)}" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="2"/><circle cx="${(x+rx*.2).toFixed(0)}" cy="${y.toFixed(0)}" r="${(ry*.32).toFixed(0)}" fill="#fff" fill-opacity=".07"/><circle cx="${(x-rx*.45).toFixed(0)}" cy="${(y+ry*.3).toFixed(0)}" r="2" fill="#fff" fill-opacity=".1"/></g>`}}
+  else if(c==='ap'){const r=16,dx=r*Math.sqrt(3);w=Math.round(dx*6);h=r*3*3;
+    for(let row=0;row<3;row++)for(let col=0;col<6;col++){if(rnd()<.55)continue;const cx=col*dx+(row%2?dx/2:0)+dx/2,cy=row*r*3+r*1.5;
+      const pts=[...Array(6)].map((_,i)=>{const a=Math.PI/3*i+Math.PI/6;return (cx+r*.8*Math.cos(a)).toFixed(1)+','+(cy+r*.8*Math.sin(a)).toFixed(1)}).join(' ');
+      s+=`<polygon points="${pts}" fill="none" stroke="#fff" stroke-opacity=".09" stroke-width="1.6"/>`;if(rnd()<.5)s+=`<line x1="${cx.toFixed(1)}" y1="${(cy-r*.8).toFixed(1)}" x2="${cx.toFixed(1)}" y2="${(cy-r*1.5).toFixed(1)}" stroke="#fff" stroke-opacity=".09" stroke-width="1.6"/>`}}
+  else{w=h=120;for(let i=0;i<=120;i+=24){s+=`<path d="M${i} 0V120M0 ${i}H120" stroke="#fff" stroke-opacity="${i%120?'.07':'.16'}" stroke-width="1"/>`}}
+  return PAT[c]=`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${s}</svg>`)}")`;
+}
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function gearPath(cx,cy,n,Rr,Ro){const p=2*Math.PI/n;let d='';for(let i=0;i<n;i++){const a=i*p;[[Rr,a-p*.27],[Ro,a-p*.14],[Ro,a+p*.14],[Rr,a+p*.27]].forEach(([r,t],j)=>{d+=(i||j?'L':'M')+(cx+r*Math.cos(t)).toFixed(2)+' '+(cy+r*Math.sin(t)).toFixed(2)})}return d+'Z'}
+function drawStrip(){
+  const svg=$('strip'),W=svg.parentNode.clientWidth||1200,H=30,c=S.active;svg.setAttribute('width',W);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let s='',per=0;
+  if(c==='bio'){per=120;let a='',b='',r='';const cols=['#b7ec7a','#ff9cc0','#c9b5ff','#ffe08a'];
+    for(let x=0;x<=W+per;x+=4){const y=10*Math.sin(x/per*2*Math.PI);a+=(x?'L':'M')+x+' '+(15+y).toFixed(1);b+=(x?'L':'M')+x+' '+(15-y).toFixed(1)}
+    for(let x=7.5,i=0;x<W+per;x+=15,i++){const y=10*Math.sin(x/per*2*Math.PI);r+=`<line x1="${x}" y1="${(15+y).toFixed(1)}" x2="${x}" y2="${(15-y).toFixed(1)}" stroke="${cols[i%4]}" stroke-width="3"/>`}
+    s=`<g id="mv">${r}<path d="${a}" fill="none" stroke="#fff" stroke-width="2.5"/><path d="${b}" fill="none" stroke="#ff9cc0" stroke-width="2.5"/></g>`}
+  else if(c==='ap'){per=99;for(let x=0;x<W+per;x+=9){if(x%per>=72){continue}s+=`<path d="M${x-1.5} 9V14M${x+1.5} 9V14M${x-1.5} 21V16M${x+1.5} 21V16" stroke="#ffffffaa" stroke-width="1.2"/><circle cx="${x}" cy="6" r="3.6" fill="#ffb3c6"/><circle cx="${x}" cy="24" r="3.6" fill="#ffb3c6"/>`}
+    for(let x=72;x<W+per;x+=per)s+=`<rect x="${x-2}" y="1" width="22" height="28" rx="9" fill="#3fd0c9"/><rect x="${x+3}" y="5" width="12" height="20" rx="5" fill="#0f7c83"/>`;
+    s=`<g id="mv">${s}</g>`}
+  else{const R=12;for(let i=0,x=6;x<W+R;i++,x+=2*R){const big=i%6===3;s+=`<g class="gr" data-d="${i%2}" style="transform-origin:${x}px 15px"><g transform="rotate(${i%2?15:0} ${x} 15)"><path d="${gearPath(x,15,12,R-2.2,R+2.6)}" fill="${big?'#f26a10':'#ffffff26'}" stroke="${big?'#ffb066':'#ffffffcc'}" stroke-width="1.2"/><circle cx="${x}" cy="15" r="3.2" fill="#13509e" stroke="#ffffffcc" stroke-width="1.2"/></g></g>`}}
+  svg.innerHTML=s;
+  if(still())return;
+  const mv=svg.querySelector('#mv');if(mv)mv.animate([{transform:'translateX(0)'},{transform:`translateX(-${per}px)`}],{duration:per*90,iterations:Infinity});
+  svg.querySelectorAll('.gr').forEach(g=>g.animate([{transform:'rotate(0deg)'},{transform:`rotate(${g.dataset.d==='1'?-360:360}deg)`}],{duration:16000,iterations:Infinity}));
+}
+// Render
+function renderTabs(){$('tabs').innerHTML='';ORDER.forEach((k,i)=>{const b=document.createElement('button');b.setAttribute('aria-pressed',k===S.active);b.title='Switch to '+S.cls[k].name+' (key '+(i+1)+')';
+  const dot=document.createElement('i');dot.style.background={bio:'#2fa36b',ap:'#7b5cd6',mech:'#f26a10'}[k];b.append(dot,document.createTextNode(S.cls[k].name||CL[k].label));b.onclick=()=>switchTo(k);$('tabs').appendChild(b)})}
+function switchTo(k){if(!CL[k])return;const changed=k!==S.active;S.active=k;save();render();if(changed)drawStrip()}
 function render(){
-  const k=today(),{d,from}=dayFor(k);
-  $('cls').textContent=S.g.cls||'Biology';$('sub').textContent=S.g.sub||'';
-  $('doT').textContent=d.doNow||'Tap Edit plan to add today\'s bell ringer.';
+  const k=today(),{d,from}=dayFor(k),c=conf(),C=cur();
+  document.body.dataset.c=S.active;document.body.style.backgroundImage=pattern(S.active);
+  renderTabs();
+  $('cls').textContent=C.name||c.label;$('sub').textContent=C.sub||'';
+  $('doT').textContent=d.doNow||'Tap Edit to add today\'s Do Now.';
   $('tgtT').textContent=d.target||'—';
-  $('dayNote').textContent=from==='sample'?'Sample plan: tap Edit plan to make it yours':from?'Carried over from '+parseKey(from).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}):'';
-  const ol=$('agL');ol.textContent='';
-  const done=new Set(from?[]:(d.done||[]));
+  $('dayNote').textContent=from==='sample'?'Sample plan: tap Edit to make it yours':from?'Carried over from '+parseKey(from).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}):'';
+  const sf=(d.safe||'').trim();$('safe').hidden=!sf;$('safeT').textContent=sf;
+  const ol=$('agL');ol.textContent='';const done=new Set(from?[]:(d.done||[]));
   lines(d.agenda).forEach((t,i)=>{const li=document.createElement('li');li.textContent=t;li.tabIndex=0;if(done.has(i))li.classList.add('done');
-    const tog=()=>{li.classList.toggle('done');if(!S.days[k]){S.days[k]={...d,done:[]}}const a=new Set(S.days[k].done||[]);li.classList.contains('done')?a.add(i):a.delete(i);S.days[k].done=[...a];save();if(from){render()}};
+    const tog=()=>{li.classList.toggle('done');if(!C.days[k]){const {evDays,...rest}=d;C.days[k]={...rest,done:[]}}const a=new Set(C.days[k].done||[]);li.classList.contains('done')?a.add(i):a.delete(i);C.days[k].done=[...a];save();if(from)render()};
     li.onclick=tog;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}};ol.appendChild(li)});
   if(!ol.children.length){const li=document.createElement('li');li.textContent='No agenda yet';ol.appendChild(li)}
-  const ul=$('remL');ul.textContent='';
-  lines(d.hw).forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
-  if(!ul.children.length){const li=document.createElement('li');li.textContent='Nothing due. Enjoy!';ul.appendChild(li)}
-  const c=$('count');c.hidden=true;
-  if(d.evName&&d.evDate){const n=Math.round((parseKey(d.evDate)-parseKey(k))/864e5);if(n>=0){c.hidden=false;c.textContent='';const b=document.createElement('b');b.textContent=n===0?'Today':n===1?'Tomorrow':'In '+n+' days';const sp=document.createElement('span');sp.textContent=d.evName;c.append(b,sp)}}
-  let w=WORDS[doy()%WORDS.length];
+  const ul=$('remL');ul.textContent='';lines(d.hw).forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
+  if(!ul.children.length){const li=document.createElement('li');li.textContent='Nothing due.';ul.appendChild(li)}
+  const ct=$('count');ct.hidden=true;
+  if(d.evName&&d.evDate){const n=Math.round((parseKey(d.evDate)-parseKey(k))/864e5);if(n>=0){ct.hidden=false;ct.textContent='';const b=document.createElement('b');b.textContent=n===0?'Today':n===1?'Tomorrow':'In '+n+' days';const sp=document.createElement('span');sp.textContent=d.evName;ct.append(b,sp)}}
+  let w=c.words[doy()%c.words.length];
   if(d.word&&d.word.trim()){const i=d.word.indexOf(':');w=i>0?[d.word.slice(0,i).trim(),'',d.word.slice(i+1).trim()]:[d.word.trim(),'','']}
-  $('wT').textContent=w[0];$('wR').textContent=w[1];$('wD').textContent=w[2];
-  $('fT').textContent=FACTS[factI];
-  setVoice();
+  $('wLbl').textContent=c.wLbl;$('wT').textContent=w[0];$('wR').textContent=w[1];$('wD').textContent=w[2];
+  $('fLbl').textContent=c.fLbl;$('fT').textContent=c.facts[factI[S.active]];
+  const v=VOICES[S.voice||0];$('vl').textContent=v[0];$('vt').textContent=v[1];
   requestAnimationFrame(fitAll);
 }
-function setVoice(){const v=VOICES[S.g.voice||0];$('vl').textContent=v[0];$('vt').textContent=v[1]}
-$('voice').onclick=()=>{S.g.voice=((S.g.voice||0)+1)%VOICES.length;setVoice();save()};
-$('fact').onclick=()=>{factI=(factI+1)%FACTS.length;$('fT').textContent=FACTS[factI]};
-function tickClock(){const n=new Date();$('clock').textContent=n.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+$('voice').onclick=()=>{S.voice=((S.voice||0)+1)%VOICES.length;save();render()};
+$('fact').onclick=()=>{const a=S.active;factI[a]=(factI[a]+1)%CL[a].facts.length;$('fT').textContent=CL[a].facts[factI[a]];fitFoot()};
+// Clock and bell schedule
+const toMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+const fmtT=t=>{const [h,m]=t.split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);return d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
+let lastSched=null,lastDay=null;
+function tickClock(){
+  const n=new Date();$('clock').textContent=n.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
   $('date').textContent=n.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
-  if(tickClock.last&&tickClock.last!==keyOf(n))render();tickClock.last=keyOf(n)}
-tickClock();setInterval(tickClock,1000);
-// DNA helix ribbon
-{const svg=$('helix'),W=1200,H=26,per=120,pts=[];let a='',b='',r='';
- for(let x=0;x<=W*2;x+=6){const y1=H/2+10*Math.sin(x/per*2*Math.PI),y2=H/2-10*Math.sin(x/per*2*Math.PI);a+=(x?'L':'M')+x+' '+y1.toFixed(1);b+=(x?'L':'M')+x+' '+y2.toFixed(1)}
- for(let x=10;x<W*2;x+=per/8){const y1=H/2+10*Math.sin(x/per*2*Math.PI),y2=H/2-10*Math.sin(x/per*2*Math.PI);const cols=['#b7ec7a','#ff9cc0','#c9b5ff','#ffe08a'];r+=`<line x1="${x}" y1="${y1.toFixed(1)}" x2="${x}" y2="${y2.toFixed(1)}" stroke="${cols[Math.round(x/(per/8))%4]}" stroke-width="3"/>`}
- svg.setAttribute('viewBox',`0 0 ${W*2} ${H}`);
- svg.innerHTML=r+`<path d="${a}" fill="none" stroke="#ffffff" stroke-width="2.5"/><path d="${b}" fill="none" stroke="#ff9cc0" stroke-width="2.5"/>`}
+  const m=n.getHours()*60+n.getMinutes(),sch=S.schedule.filter(e=>e.t&&CL[e.c]).sort((a,b)=>toMin(a.t)-toMin(b.t));
+  let now=null,nx=null;sch.forEach(e=>{if(toMin(e.t)<=m)now=e;else if(!nx)nx=e});
+  $('next').textContent=nx?'Next: '+(S.cls[nx.c].name||CL[nx.c].label)+' at '+fmtT(nx.t):'';
+  const key=now?keyOf(n)+now.t+now.c:'';
+  if(key!==lastSched){lastSched=key;if(now&&now.c!==S.active){switchTo(now.c);return}}
+  if(lastDay&&lastDay!==keyOf(n))render();lastDay=keyOf(n);
+}
 // Timer
-const C=2*Math.PI*44;$('prog').style.strokeDasharray=C;
+const C2=2*Math.PI*41;$('prog').style.strokeDasharray=C2;
+{let t='';for(let i=0;i<60;i++){const a=i/60*2*Math.PI,maj=i%5===0,r1=maj?44.5:46.5;t+=`<line ${maj?'class="maj" ':''}x1="${(50+r1*Math.cos(a)).toFixed(2)}" y1="${(50+r1*Math.sin(a)).toFixed(2)}" x2="${(50+49*Math.cos(a)).toFixed(2)}" y2="${(50+49*Math.sin(a)).toFixed(2)}"/>`}$('dial').insertAdjacentHTML('afterbegin',t)}
 const T={total:300000,left:300000,run:false,end:0,ac:null};
 const fmt=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+pad(s%60)};
-function drawT(){$('tOut').textContent=fmt(T.left);$('prog').style.strokeDashoffset=C*(1-(T.total?T.left/T.total:0));$('go').textContent=T.run?'Pause':(T.left<T.total&&T.left>0?'Resume':'Start')}
+function drawT(){$('tOut').textContent=fmt(T.left);$('prog').style.strokeDashoffset=C2*(1-(T.total?T.left/T.total:0));$('go').textContent=T.run?'Pause':(T.left<T.total&&T.left>0?'Resume':'Start');$('timer').classList.toggle('low',T.run&&T.left<=60000)}
 function setT(ms){T.run=false;T.total=T.left=Math.max(0,Math.min(ms,5940000));$('timer').classList.remove('done');drawT()}
 [1,2,3,5,10,15].forEach(m=>{const b=document.createElement('button');b.textContent=m+' min';b.onclick=()=>setT(m*60000);$('presets').appendChild(b)});
 $('plus').onclick=()=>{if(T.run){T.end+=60000;T.total+=60000}else{T.total+=60000;T.left+=60000}$('timer').classList.remove('done');drawT()};
-$('minus').onclick=()=>{if(T.left<=60000)return;if(T.run){T.end-=60000}else{T.left-=60000}T.total=Math.max(T.total-60000,T.left);drawT()};
+$('minus').onclick=()=>{if(T.left<=60000)return;if(T.run){T.end-=60000;T.left-=60000}else{T.left-=60000}T.total=Math.max(T.total-60000,T.left);drawT()};
 function toggleT(){
   try{T.ac=T.ac||new (window.AudioContext||window.webkitAudioContext)();T.ac.resume()}catch(e){}
   if(T.run){T.left=Math.max(0,T.end-Date.now());T.run=false}
@@ -316,24 +547,32 @@ function chime(){if(!T.ac)return;try{[0,.35,.7].forEach((t,i)=>{const o=T.ac.cre
 setInterval(()=>{if(!T.run)return;T.left=Math.max(0,T.end-Date.now());if(T.left===0){T.run=false;$('timer').classList.add('done');chime()}drawT()},200);
 drawT();
 // Editor
-const F=id=>$(id);
-function fillForm(k){const {d}=dayFor(k);F('fDate').value=k;F('fCls').value=S.g.cls||'';F('fSub').value=S.g.sub||'';F('fDo').value=d.doNow||'';F('fTgt').value=d.target||'';F('fAg').value=d.agenda||'';F('fHw').value=d.hw||'';F('fEvN').value=d.evName||'';F('fEvD').value=d.evDate||'';F('fWord').value=d.word||'';F('fRos').value=S.g.roster||''}
+const F=$;
+function fillDay(k){const {d}=dayFor(k);F('fDate').value=k;F('fDo').value=d.doNow||'';F('fTgt').value=d.target||'';F('fAg').value=d.agenda||'';F('fHw').value=d.hw||'';F('fEvN').value=d.evName||'';F('fEvD').value=d.evDate||'';F('fWord').value=d.word||'';F('fSafe').value=d.safe||''}
+function schedRow(e){const r=document.createElement('div');r.className='srow';const t=document.createElement('input');t.type='time';t.value=e.t||'';t.setAttribute('aria-label','Start time');
+  const s=document.createElement('select');s.setAttribute('aria-label','Class');ORDER.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=S.cls[k].name||CL[k].label;s.appendChild(o)});s.value=e.c||'bio';
+  const x=document.createElement('button');x.type='button';x.textContent='Remove';x.onclick=()=>r.remove();r.append(t,s,x);$('sched').appendChild(r)}
 let lastFocus=null;
-function open(id){lastFocus=document.activeElement;$(id).classList.add('on')}
-function close(id){$(id).classList.remove('on');lastFocus&&lastFocus.focus&&lastFocus.focus()}
-$('bEdit').onclick=()=>{fillForm(today());open('ovEdit');F('fDo').focus()};
-F('fDate').onchange=()=>{if(F('fDate').value){const keep=[F('fCls').value,F('fSub').value,F('fRos').value];fillForm(F('fDate').value);[F('fCls').value,F('fSub').value,F('fRos').value]=keep}};
-$('form').onsubmit=e=>{e.preventDefault();const k=F('fDate').value||today();
-  S.g.cls=F('fCls').value.trim();S.g.sub=F('fSub').value.trim();S.g.roster=F('fRos').value;bag=[];
-  S.days[k]={doNow:F('fDo').value.trim(),target:F('fTgt').value.trim(),agenda:F('fAg').value,hw:F('fHw').value,evName:F('fEvN').value.trim(),evDate:F('fEvD').value,word:F('fWord').value,done:[]};
-  save();close('ovEdit');render();toast(k===today()?'Saved':'Saved plan for '+parseKey(k).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}))};
+const open=id=>{lastFocus=document.activeElement;$(id).classList.add('on')};
+const close=id=>{$(id).classList.remove('on');lastFocus&&lastFocus.focus&&lastFocus.focus()};
+$('bEdit').onclick=()=>{const C=cur();$('eh').textContent='Edit the plan: '+(C.name||conf().label);F('fName').value=C.name||'';F('fSub').value=C.sub||'';F('fRos').value=C.roster||'';F('fSafe').placeholder=conf().safe;
+  fillDay(today());$('sched').textContent='';S.schedule.forEach(schedRow);open('ovEdit');F('fDo').focus()};
+F('fDate').onchange=()=>{if(F('fDate').value)fillDay(F('fDate').value)};
+$('fSafeStd').onclick=()=>{F('fSafe').value=conf().safe};
+$('sAdd').onclick=()=>schedRow({t:'',c:S.active});
+$('form').onsubmit=e=>{e.preventDefault();const k=F('fDate').value||today(),C=cur();
+  C.name=F('fName').value.trim()||conf().label;C.sub=F('fSub').value.trim();if(C.roster!==F('fRos').value)bags[S.active]=[];C.roster=F('fRos').value;
+  C.days[k]={doNow:F('fDo').value.trim(),target:F('fTgt').value.trim(),agenda:F('fAg').value,hw:F('fHw').value,evName:F('fEvN').value.trim(),evDate:F('fEvD').value,word:F('fWord').value,safe:F('fSafe').value.trim(),done:[]};
+  S.schedule=[...$('sched').querySelectorAll('.srow')].map(r=>({t:r.children[0].value,c:r.children[1].value})).filter(x=>x.t).sort((a,b)=>toMin(a.t)-toMin(b.t));
+  lastSched=null;save();close('ovEdit');render();tickClock();
+  toast(k===today()?'Saved':'Saved plan for '+parseKey(k).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}))};
 $('eCancel').onclick=()=>close('ovEdit');
-$('eClear').onclick=()=>{const k=F('fDate').value;if(S.days[k]){delete S.days[k];save();render();toast('Cleared '+k)}fillForm(k)};
+$('eClear').onclick=()=>{const k=F('fDate').value;if(cur().days[k]){delete cur().days[k];save();render();toast('Cleared this date')}fillDay(k)};
 // Picker
-let bag=[];
-function pick(){const names=lines(S.g.roster);if(!names.length){$('pName').textContent='Add names in Edit plan';$('pNote').textContent='';return}
-  if(!bag.length){bag=names.slice();for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}
-  const chosen=bag.pop();const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;let n=reduce?0:12;
+const bags={};
+function pick(){const names=lines(cur().roster);if(!names.length){$('pName').textContent='Add names in Edit';$('pNote').textContent='';return}
+  let bag=bags[S.active];if(!bag||!bag.length){bag=bags[S.active]=names.slice();for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}
+  const chosen=bag.pop();let n=still()?0:12;
   const spin=()=>{if(n-->0){$('pName').textContent=names[Math.floor(Math.random()*names.length)];setTimeout(spin,60+(12-n)*12)}else{$('pName').textContent=chosen;$('pNote').textContent=bag.length?bag.length+' left before anyone repeats':'Everyone has had a turn; the next pick starts a new round'}};spin()}
 $('bPick').onclick=()=>{open('ovPick');pick();$('pAgain').focus()};
 $('pAgain').onclick=pick;$('pClose').onclick=()=>close('ovPick');
@@ -342,10 +581,11 @@ $('bFull').onclick=async()=>{try{if(document.fullscreenElement)await document.ex
 document.addEventListener('keydown',e=>{
   const ed=$('ovEdit').classList.contains('on'),pk=$('ovPick').classList.contains('on');
   if(e.key==='Escape'){if(ed)close('ovEdit');if(pk)close('ovPick');return}
-  if(ed||/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)||e.target.closest('.ag'))return;
-  if(e.key===' '){e.preventDefault();toggleT()}else if(e.key==='p'||e.key==='P'){$('bPick').click()}else if(e.key==='e'||e.key==='E'){$('bEdit').click()}else if(e.key==='f'||e.key==='F'){$('bFull').click()}});
-const ro=new ResizeObserver(()=>fitAll());ro.observe(document.querySelector('main'));
-render();
+  if(ed||pk||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)||e.target.closest('.ag'))return;
+  const k=e.key.toLowerCase();
+  if(k===' '){e.preventDefault();toggleT()}else if(k==='p')$('bPick').click();else if(k==='e')$('bEdit').click();else if(k==='f')$('bFull').click();else if('123'.includes(k)&&k)switchTo(ORDER[+k-1])});
+let rt=0;const ro=new ResizeObserver(()=>{fitAll();clearTimeout(rt);rt=setTimeout(drawStrip,200)});ro.observe(document.querySelector('main'));
+render();drawStrip();tickClock();setInterval(tickClock,1000);
 }
 </script>
 </body>
