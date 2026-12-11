@@ -135,6 +135,18 @@ body[data-c=mech] .ag .n{border-radius:6px}
 .hint{font-size:.85rem;color:var(--muted);margin:10px 0 0;flex:none}
 .count{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:16px;background:var(--acc);color:#fff;border-radius:calc(var(--r) - 4px);padding:12px 18px;margin-bottom:14px;flex:none}
 .count[hidden]{display:none}
+.counts{display:grid;gap:10px;margin-bottom:14px;flex:none}
+.counts[hidden]{display:none}
+.counts .count{margin:0}
+.counts.n2,.counts.n3{grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))}
+.counts.n2 .count,.counts.n3 .count{padding:10px 14px;column-gap:12px}
+.counts.n2 .num,.counts.n3 .num{font-size:2.3rem}
+.counts.n2 .ev,.counts.n3 .ev{font-size:1.1rem}
+.counts.n3 .u{font-size:.85rem}
+.counts .count+.count{background:var(--acc2,var(--acc))}
+.cdbox{display:flex;flex-direction:column;gap:6px}
+.cdbox>b{font-weight:700}
+.cdbox .srow input:first-child{flex:1;min-width:10rem}
 .count .num{font:700 3rem/1 var(--disp),sans-serif;grid-row:span 2;font-variant-numeric:tabular-nums}
 .count .u{font-size:1rem;opacity:.9}
 .count .ev{font:700 1.4rem/1.15 var(--disp),sans-serif}
@@ -262,7 +274,7 @@ body.peeking #agL li{cursor:default}
   <section class="card" id="agenda"><h2><span class="ic"><svg class="i"><use href="#i-list"/></svg></span><span id="agH">Today's agenda</span><span class="chip" id="prog2"></span></h2>
     <div class="donow" id="do" hidden><b>Do now</b><p id="doT"></p></div>
     <ol class="ag" id="agL"></ol><p class="hint" id="hint"></p></section>
-  <section class="card rem" id="rem"><h2><span class="ic"><svg class="i"><use href="#i-bell"/></svg></span>Reminders</h2><div class="count" id="count" hidden></div><ul id="remL"></ul></section>
+  <section class="card rem" id="rem"><h2><span class="ic"><svg class="i"><use href="#i-bell"/></svg></span>Reminders</h2><div class="counts" id="count" hidden></div><ul id="remL"></ul></section>
   <section class="card timer" id="timer" aria-label="Timer">
     <div class="ring"><svg viewBox="0 0 100 100" id="dial"><circle class="tr" cx="50" cy="50" r="41"/><circle class="pr" id="prog" cx="50" cy="50" r="41"/></svg><output id="tOut">5:00</output><small id="tLbl" hidden></small></div>
     <div class="tc">
@@ -285,8 +297,7 @@ body.peeking #agL li{cursor:default}
       <label>Bell schedule on this date<select id="fDay"><option value="reg">Regular day</option><option value="early">Early release</option><option value="half">Half day (speed schedule)</option><option value="off">No school</option></select><span>The district calendar's dates are filled in already. Change one here if plans change.</span></label>
       <label class="w">Agenda<textarea id="fAg" class="tall"></textarea><span>One item per line, in order. Start a line with “- ” to make it a smaller note under the item above.</span></label>
       <label class="w">Reminders<textarea id="fHw"></textarea><span>One item per line</span></label>
-      <label>Countdown to (optional)<input id="fEvN" placeholder="Unit test"></label>
-      <label>Countdown date<input type="date" id="fEvD"></label>
+      <div class="w cdbox"><b>Countdowns</b><span class="note">Each one stays on the board every day until its date passes, counting school days. Pick one class or all classes.</span><div id="cdL"></div><button type="button" id="cdAdd">Add a countdown</button></div>
       <label class="w">Do now (optional)<textarea id="fDo"></textarea><span>Shows above the agenda. Leave blank to hide it.</span></label>
       <label class="w">Safety banner (optional)<span class="inl"><input id="fSafe"><button type="button" id="fSafeStd">Use lab-day reminder</button></span><span>A striped banner across the top of the board. Leave blank to hide it.</span></label>
       <label class="w">Word of the day (optional)<input id="fWord" placeholder="Term: definition"><span>Leave blank to use the built-in word. Write the term, a colon, then the definition.</span></label>
@@ -543,7 +554,7 @@ const BELLS=['reg','early','half'];
 const cleanBells=b=>Object.fromEntries(BELLS.map(t=>[t,(Array.isArray(b&&b[t])?b[t]:[]).filter(e=>e&&okT(e.t)).map(cleanBell)]));
 const okDates=a=>Array.isArray(a)?a.filter(x=>/^\d{4}-\d\d-\d\d$/.test(x)):[];
 S.bells=S.bells?cleanBells(S.bells):{reg:S.schedule.filter(e=>e&&okT(e.t)).map(e=>cleanBell({t:e.t,c:e.c})),early:[],half:[]};
-S.early=okDates(S.early);S.half=okDates(S.half);S.off=okDates(S.off);
+S.early=okDates(S.early);S.half=okDates(S.half);S.off=okDates(S.off);S.cds=Array.isArray(S.cds)?S.cds:[];
 // One type per date. No school wins, then half day, then early release.
 const dayType=k=>S.off.includes(k)?'off':S.half.includes(k)?'half':S.early.includes(k)?'early':'reg';
 const DAYCHIP={early:'Early release schedule',half:'Half day schedule',off:'No school today'};
@@ -633,10 +644,11 @@ function render(){
   $('hint').textContent=VIEW?'':(note?note+' ':'')+(items.length?'Tap an item when it\'s done.':'');
   const ul=$('remL');ul.textContent='';lines(d.hw).forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
   if(!ul.children.length){const li=document.createElement('li');li.className='empty';li.textContent='Nothing due right now.';ul.appendChild(li)}
-  const ct=$('count');ct.hidden=true;ct.textContent='';
-  if(d.evName&&d.evDate&&d.evDate>=k){const n=schoolDays(k,d.evDate);{ct.hidden=false;
+  const ct=$('count');ct.textContent='';
+  const cds=countdownsFor(S.active,k,d,from);ct.hidden=!cds.length;ct.className='counts n'+cds.length;
+  cds.forEach(x=>{const n=schoolDays(k,x.d),box=document.createElement('div');box.className='count';
     const a=document.createElement('span'),u=document.createElement('span'),e=document.createElement('span');a.className='num';u.className='u';e.className='ev';
-    const td=d.evDate===k;a.textContent=td?'Today':n;u.textContent=td?'':n===1?'school day until':'school days until';e.textContent=d.evName;ct.append(a,u,e)}}
+    const td=x.d===k;a.textContent=td?'Today':n;u.textContent=td?'':n===1?'school day until':'school days until';e.textContent=x.n;box.append(a,u,e);ct.appendChild(box)});
   let w=c.words[doy()%c.words.length];
   if(d.word&&d.word.trim()){const i=d.word.indexOf(':');const u=(d.wordUnit||'').trim();w=i>0?[d.word.slice(0,i).trim(),u,d.word.slice(i+1).trim()]:[d.word.trim(),u,'']}
   $('wLbl').textContent=c.wLbl;$('wT').textContent=w[0];$('wR').textContent=w[1];$('wD').textContent=w[2];
@@ -661,6 +673,22 @@ $('pPrev').onclick=()=>peek(stepDay(VIEW||today(),-1));
 $('pBack').onclick=()=>peek(null);
 // End-of-period clean-up steps for each class, shown in the last CLEAN_MIN minutes.
 // School days after `from`, up to and including `to`: weekdays that aren't days off on the district calendar.
+// Countdowns live in settings (S.cds) and show every day until their date passes, up to three, soonest first.
+// A countdown set the old way, inside one day's plan, still shows on that day.
+const CD_MAX=3;
+function countdownsFor(c,k,d,from){
+  let L=S.cds.filter(x=>(x.c===c||x.c==='all')&&x.d>=k);
+  if(d.evName&&d.evDate&&d.evDate>=k&&!L.some(x=>x.n===d.evName&&x.d===d.evDate)&&(from!=='sample'||!L.length))L.push({n:d.evName,d:d.evDate});
+  return L.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0).slice(0,CD_MAX)}
+const cleanCds=a=>(Array.isArray(a)?a:[]).filter(x=>x&&typeof x.n==='string'&&x.n.trim()&&/^\d{4}-\d\d-\d\d$/.test(x.d)).map(x=>({n:x.n.trim().slice(0,60),d:x.d,c:CL[x.c]||x.c==='all'?x.c:'all'}));
+function cdRow(x){const r=document.createElement('div');r.className='srow cdrow';
+  const n=document.createElement('input');n.placeholder='Unit test';n.value=x.n||'';n.setAttribute('aria-label','Countdown to');
+  const dt=document.createElement('input');dt.type='date';dt.value=x.d||'';dt.setAttribute('aria-label','Countdown date');
+  const sel=document.createElement('select');sel.setAttribute('aria-label','Which class');
+  ORDER.concat('all').forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k==='all'?'All classes':(S.cls[k].name||CL[k].label);sel.appendChild(o)});sel.value=x.c||S.active;
+  const rm=document.createElement('button');rm.type='button';rm.textContent='Remove';rm.onclick=()=>r.remove();
+  r.append(n,dt,sel,rm);$('cdL').appendChild(r)}
+const readCds=()=>cleanCds([...$('cdL').querySelectorAll('.cdrow')].map(r=>{const q=r.querySelectorAll('input,select');return{n:q[0].value,d:q[1].value,c:q[2].value}}));
 function schoolDays(from,to){let n=0,k=from;for(let i=0;i<400&&k<to;i++){k=addDays(k,1);const w=parseKey(k).getDay();if(w&&w<6&&!S.off.includes(k))n++}return n}
 const CLEAN_MIN=5,SCI=[['spark','Clean up your table'],['binder','Put your binder away'],['plug','Plug in your laptop']];
 const CLEAN={bio:SCI,ap:SCI,mech:[['spark','Clean up your lab station'],['trash','Throw away any garbage'],['plug','Put away and plug in all laptops']]};
@@ -725,7 +753,7 @@ setInterval(()=>{if(!T.run)return;T.left=Math.max(0,T.end-Date.now());if(T.left=
 drawT();
 // Editor
 const F=$;
-function fillDay(k){const {d}=dayFor(k);F('fDate').value=k;F('fDo').value=d.doNow||'';F('fAg').value=d.agenda||'';F('fHw').value=d.hw||'';F('fEvN').value=d.evName||'';F('fEvD').value=d.evDate||'';F('fWord').value=d.word||'';F('fSafe').value=d.safe||'';F('fDay').value=dayType(k)}
+function fillDay(k){const {d}=dayFor(k);F('fDate').value=k;F('fDo').value=d.doNow||'';F('fAg').value=d.agenda||'';F('fHw').value=d.hw||'';F('fWord').value=d.word||'';F('fSafe').value=d.safe||'';F('fDay').value=dayType(k)}
 function schedRow(box,e){const r=document.createElement('div');r.className='srow';
   const l=document.createElement('input');l.className='lbl2';l.value=e.l||'';l.placeholder='1st hour';l.maxLength=30;l.setAttribute('aria-label','Period name');
   const t=document.createElement('input');t.type='time';t.value=e.t||'';t.setAttribute('aria-label','Start time');
@@ -737,20 +765,25 @@ function schedRow(box,e){const r=document.createElement('div');r.className='srow
 const readRows=box=>[...box.querySelectorAll('.srow')].map(r=>{const q=r.querySelectorAll('input,select');return cleanBell({l:q[0].value.trim(),t:q[1].value,e:q[2].value,c:q[3].value})}).filter(e=>okT(e.t)).sort((a,b)=>toMin(a.t)-toMin(b.t));
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>schedRow($(SBOX[b.dataset.add]),{}));
 const SBOX={reg:'schedReg',early:'schedEarly',half:'schedHalf'};
+$('cdAdd').onclick=()=>{cdRow({c:S.active});const r=$('cdL').lastElementChild;r&&r.querySelector('input').focus()};
 $('sCopy').onclick=()=>readRows($('schedReg')).forEach(e=>schedRow($('schedEarly'),e));
 let lastFocus=null;
 const open=id=>{lastFocus=document.activeElement;$(id).classList.add('on')};
 const close=id=>{$(id).classList.remove('on');lastFocus&&lastFocus.focus&&lastFocus.focus()};
 $('bEdit').onclick=()=>{const C=cur();$('eh').textContent='Edit the plan: '+(C.name||conf().label);F('fName').value=C.name||'';F('fSub').value=C.sub||'';F('fRos').value=C.roster||'';F('fSafe').placeholder=conf().safe;
-  fillDay(VIEW||today());BELLS.forEach(t=>{$(SBOX[t]).textContent='';S.bells[t].forEach(e=>schedRow($(SBOX[t]),e))});open('ovEdit');F('fAg').focus()};
+  fillDay(VIEW||today());
+  {const k=VIEW||today(),{d,from}=dayFor(k);$('cdL').textContent='';const L=S.cds.filter(x=>x.d>=today());
+   if(from!=='sample'&&d.evName&&d.evDate&&d.evDate>=today()&&!L.some(x=>x.n===d.evName&&x.d===d.evDate))L.push({n:d.evName,d:d.evDate,c:S.active});
+   L.sort((a,b)=>a.d<b.d?-1:1).forEach(cdRow)}
+  BELLS.forEach(t=>{$(SBOX[t]).textContent='';S.bells[t].forEach(e=>schedRow($(SBOX[t]),e))});open('ovEdit');F('fAg').focus()};
 F('fDate').onchange=()=>{if(F('fDate').value)fillDay(F('fDate').value)};
 $('fSafeStd').onclick=()=>{F('fSafe').value=conf().safe};
 $('form').onsubmit=e=>{e.preventDefault();const k=F('fDate').value||today(),C=cur();
   C.name=F('fName').value.trim()||conf().label;C.sub=F('fSub').value.trim();if(C.roster!==F('fRos').value)bags[S.active]=[];C.roster=F('fRos').value;
   const old=C.days[k]||{};
   // Keep the slide signature so the nightly import only replaces this plan if the slide itself changes.
-  C.days[k]={doNow:F('fDo').value.trim(),agenda:F('fAg').value,hw:F('fHw').value,evName:F('fEvN').value.trim(),evDate:F('fEvD').value,word:F('fWord').value,wordUnit:F('fWord').value===(old.word||'')?(old.wordUnit||''):'',safe:F('fSafe').value.trim(),done:old.agenda===F('fAg').value?(old.done||[]):[],src:old.src||'',sig:old.sig||''};
-  S.bells=Object.fromEntries(BELLS.map(t=>[t,readRows($(SBOX[t]))]));{const t=F('fDay').value;['early','half','off'].forEach(L=>{S[L]=S[L].filter(x=>x!==k);if(t===L){S[L].push(k);S[L].sort()}})}
+  C.days[k]={doNow:F('fDo').value.trim(),agenda:F('fAg').value,hw:F('fHw').value,evName:'',evDate:'',word:F('fWord').value,wordUnit:F('fWord').value===(old.word||'')?(old.wordUnit||''):'',safe:F('fSafe').value.trim(),done:old.agenda===F('fAg').value?(old.done||[]):[],src:old.src||'',sig:old.sig||''};
+  S.cds=readCds().filter(x=>x.d>=today());S.bells=Object.fromEntries(BELLS.map(t=>[t,readRows($(SBOX[t]))]));{const t=F('fDay').value;['early','half','off'].forEach(L=>{S[L]=S[L].filter(x=>x!==k);if(t===L){S[L].push(k);S[L].sort()}})}
   putDay(S.active,k,C.days[k]);putSettings();lastSched=null;save();close('ovEdit');render();tickClock();
   toast(k===today()?'Saved':'Saved plan for '+parseKey(k).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}))};
 $('eCancel').onclick=()=>close('ovEdit');
@@ -766,7 +799,7 @@ const wq={},wl={};
 function write(path,val){if(!db)return;wl[path]=val;wq[path]=(wq[path]||Promise.resolve()).then(()=>{if(!(path in wl))return;const v=wl[path];delete wl[path];const ref=db.doc(path);return (v===null?ref.delete():ref.set(v)).catch(e=>{setSync('err');if(e&&e.code==='quota_exceeded')toast('Storage is full: clear some old dates')})})}
 const putDay=(c,k,d)=>write(`plans/${c}_${k}`,{...clean(d),c,date:k});
 const delDay=(c,k)=>write(`plans/${c}_${k}`,null);
-const putSettings=()=>{const names={},subs={};ORDER.forEach(k=>{names[k]=S.cls[k].name;subs[k]=S.cls[k].sub});write('settings/main',{names,subs,bells:S.bells,early:S.early,half:S.half,off:S.off})};
+const putSettings=()=>{const names={},subs={};ORDER.forEach(k=>{names[k]=S.cls[k].name;subs[k]=S.cls[k].sub});write('settings/main',{names,subs,bells:S.bells,early:S.early,half:S.half,off:S.off,countdowns:S.cds})};
 function applyPlans(snap){
   const rem={};ORDER.forEach(k=>rem[k]={});
   snap.docs.forEach(d=>{const v=d.data()||{};if(CL[v.c]&&/^\d{4}-\d\d-\d\d$/.test(v.date))rem[v.c][v.date]=clean(v)});
@@ -778,7 +811,7 @@ function applyPlans(snap){
 }
 function applySettings(v){ORDER.forEach(k=>{if(v.names&&typeof v.names[k]==='string'&&v.names[k])S.cls[k].name=v.names[k];if(v.subs&&typeof v.subs[k]==='string')S.cls[k].sub=v.subs[k]});
   if(v.bells)S.bells=cleanBells(v.bells);else if(Array.isArray(v.schedule))S.bells.reg=v.schedule.filter(e=>e&&okT(e.t)).map(e=>cleanBell({t:e.t,c:e.c}));
-  ['early','half','off'].forEach(L=>{if(Array.isArray(v[L]))S[L]=okDates(v[L])})}
+  ['early','half','off'].forEach(L=>{if(Array.isArray(v[L]))S[L]=okDates(v[L])});if(Array.isArray(v.countdowns))S.cds=cleanCds(v.countdowns)}
 async function startSync(){
   try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
   if(!db){setSync('local');return}
