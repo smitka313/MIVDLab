@@ -72,6 +72,11 @@ body[data-c=mech] .ic{border-radius:6px}
 .ag .n{font:700 .78em/1 var(--disp),sans-serif;color:var(--acc2t);background:color-mix(in srgb,var(--acc2) 13%,transparent);border-radius:50%;width:1.8em;height:1.8em;display:grid;place-items:center;flex:none}
 body[data-c=mech] .ag .n{border-radius:6px}
 .ag .t{flex:1}
+.ag li:has(.subs){align-items:flex-start}
+.ag li:has(.subs) .now{margin-top:.3em}
+.subs{list-style:none;margin:.2em 0 0;padding:0;font-size:.68em;font-weight:400;color:var(--muted);line-height:1.3}
+.subs li{display:block;padding:0 0 0 1em;position:relative;cursor:inherit;border-radius:0;font-weight:400}
+.subs li::before{content:"";position:absolute;left:.15em;top:.55em;width:.4em;height:.4em;border-radius:50%;background:currentColor;opacity:.6}
 .ag li.cur{background:color-mix(in srgb,var(--acc2) 10%,transparent);font-weight:600}
 .ag li.cur .n{background:var(--acc2);color:#fff}
 .ag .now{font:700 .5em var(--disp),sans-serif;color:#fff;background:var(--acc);border-radius:999px;padding:.4em .9em;flex:none;display:none;white-space:nowrap}
@@ -200,7 +205,7 @@ summary{font-weight:700;cursor:pointer;min-height:32px}
     <h2 id="eh">Edit the plan</h2>
     <div class="form">
       <label class="w" style="max-width:24em">Plan for date<input type="date" id="fDate" required><span>Plan ahead any night; the board shows today's plan.</span></label>
-      <label class="w">Agenda<textarea id="fAg" class="tall"></textarea><span>One item per line, in order. Tap items on the board as you finish them.</span></label>
+      <label class="w">Agenda<textarea id="fAg" class="tall"></textarea><span>One item per line, in order. Start a line with “- ” to make it a smaller note under the item above.</span></label>
       <label class="w">Reminders &amp; homework<textarea id="fHw"></textarea><span>One item per line</span></label>
       <label>Countdown to (optional)<input id="fEvN" placeholder="Unit test"></label>
       <label>Countdown date<input type="date" id="fEvD"></label>
@@ -513,11 +518,13 @@ function render(){
   const note=from==='sample'?'Sample plan: tap Edit to make it yours.':from?'Carried over from '+parseKey(from).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})+'.':'';
   const sf=(d.safe||'').trim();$('safe').hidden=!sf;$('safeT').textContent=sf;
   const ol=$('agL'),focusIdx=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#agL li')?+document.activeElement.dataset.i:-1;
-  ol.textContent='';const done=new Set(from?[]:(d.done||[])),items=lines(d.agenda);
+  ol.textContent='';const done=new Set(from?[]:(d.done||[])),items=[];
+  lines(d.agenda).forEach(t=>{const m=t.match(/^[-–•]\s*(.*)$/);if(m&&items.length)items[items.length-1].subs.push(m[1]);else items.push({t:m?m[1]:t,subs:[]})});
   const curI=items.findIndex((_,i)=>!done.has(i));
-  items.forEach((t,i)=>{const li=document.createElement('li');li.tabIndex=0;li.dataset.i=i;
+  items.forEach(({t,subs},i)=>{const li=document.createElement('li');li.tabIndex=0;li.dataset.i=i;
     const n=document.createElement('span');n.className='n';n.textContent=done.has(i)?'✓':i+1;
     const tx=document.createElement('span');tx.className='t';tx.textContent=t;
+    if(subs.length){const ul=document.createElement('ul');ul.className='subs';subs.forEach(x=>{const s2=document.createElement('li');s2.textContent=x;ul.appendChild(s2)});tx.appendChild(ul)}
     const nw=document.createElement('span');nw.className='now';nw.textContent='Now';
     li.append(n,tx,nw);if(done.has(i))li.classList.add('done');else if(i===curI)li.classList.add('cur');
     li.setAttribute('aria-label',(i+1)+'. '+t+(done.has(i)?', done':''));
@@ -526,7 +533,7 @@ function render(){
   if(!items.length){const li=document.createElement('li');li.className='empty';li.textContent='No agenda yet. Tap Edit to add one.';ol.appendChild(li)}
   if(focusIdx>=0&&ol.children[focusIdx])ol.children[focusIdx].focus();
   $('prog2').textContent=items.length?(done.size>=items.length?'All done':[...done].filter(i=>i<items.length).length+' of '+items.length+' done'):'';
-  $('hint').textContent=(note?note+' ':'')+(items.length?'Tap an item when it\'s done.':'');
+  $('hint').textContent=(d.src==='pptx'&&!from?'From your Daily Agenda slides. ':'')+(note?note+' ':'')+(items.length?'Tap an item when it\'s done.':'');
   const ul=$('remL');ul.textContent='';lines(d.hw).forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
   if(!ul.children.length){const li=document.createElement('li');li.className='empty';li.textContent='Nothing due right now.';ul.appendChild(li)}
   const ct=$('count');ct.hidden=true;ct.textContent='';
@@ -604,7 +611,7 @@ let db=null,live=false,stTimer=0;
 const SYNC_TXT={local:'Plans saved on this computer only',loading:'Loading your plans…',slow:"Can't reach saved plans yet; showing this computer's copy",ok:'Plans synced',err:'Not syncing right now; changes stay on this computer'};
 function setSync(k){const el=$('sync');el.textContent=SYNC_TXT[k];el.dataset.s=k;const n=$('eSync');if(n)n.textContent=k==='ok'?'Saves to your Claude account: open this dashboard on any signed-in device and it shows the same plans.':SYNC_TXT[k]+'.'}
 const str=v=>typeof v==='string'?v:'';
-const clean=v=>({doNow:str(v.doNow),target:str(v.target),agenda:str(v.agenda),hw:str(v.hw),evName:str(v.evName),evDate:/^\d{4}-\d\d-\d\d$/.test(v.evDate)?v.evDate:'',word:str(v.word),safe:str(v.safe),done:Array.isArray(v.done)?v.done.filter(Number.isInteger):[]});
+const clean=v=>({doNow:str(v.doNow),target:str(v.target),agenda:str(v.agenda),hw:str(v.hw),src:str(v.src),sig:str(v.sig),evName:str(v.evName),evDate:/^\d{4}-\d\d-\d\d$/.test(v.evDate)?v.evDate:'',word:str(v.word),safe:str(v.safe),done:Array.isArray(v.done)?v.done.filter(Number.isInteger):[]});
 const wq={},wl={};
 function write(path,val){if(!db)return;wl[path]=val;wq[path]=(wq[path]||Promise.resolve()).then(()=>{if(!(path in wl))return;const v=wl[path];delete wl[path];const ref=db.doc(path);return (v===null?ref.delete():ref.set(v)).catch(e=>{setSync('err');if(e&&e.code==='quota_exceeded')toast('Storage is full: clear some old dates')})})}
 const putDay=(c,k,d)=>write(`plans/${c}_${k}`,{...clean(d),c,date:k});
