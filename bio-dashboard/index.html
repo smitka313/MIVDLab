@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Classroom dashboard</title>
-<meta name="claude:search" content="A start-of-class dashboard for an interactive whiteboard or projector, with three switchable classes: Biology, AP Biology and Mechatronics, each with its own look. It shows the clock and date, a Do Now, learning target, agenda, countdown timer dial, term and fact of the day, reminders, a lab safety banner and a random student picker. Plans are written ahead per class and date, and a bell schedule can switch classes automatically.">
+<meta name="claude:search" content="A start-of-class dashboard for an interactive whiteboard or projector, with three switchable classes: Biology, AP Biology and Mechatronics, each with its own look. It shows the clock and date, a Do Now, learning target, agenda, countdown timer dial, term and fact of the day, reminders, a lab safety banner and a random student picker. Plans are written ahead per class and date, sync to every signed-in device, and a bell schedule can switch classes automatically.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Chakra+Petch:wght@500;600;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -44,6 +44,11 @@ header{color:#fff;position:relative;padding:14px max(2vw,16px) 46px;display:flex
 .clock{font:700 clamp(32px,3.5rem,84px)/1 var(--disp),sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
 .date{color:#ffffffc8;font-size:1.1rem;white-space:nowrap}
 .next{color:var(--hi);font-size:.95rem;white-space:nowrap}
+.sync{font-size:.85rem;color:#ffffffb0;display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.sync::before{content:"";width:.6em;height:.6em;border-radius:50%;background:#ffffff70;flex:none}
+.sync[data-s=ok]::before{background:var(--hi)}
+.sync[data-s=err]::before,.sync[data-s=slow]::before{background:#ffb020}
+@media(max-width:600px){.sync{justify-content:flex-start}}
 .tools{display:flex;gap:8px}
 .tools button{background:#00000030;border-color:#ffffff40;color:#fff;display:flex;align-items:center;gap:8px}
 .strip{position:absolute;left:0;right:0;bottom:6px;height:30px;overflow:hidden;pointer-events:none}
@@ -145,7 +150,7 @@ summary{font-weight:700;cursor:pointer;min-height:32px}
   <div class="who"><h1 id="cls">Biology</h1><p id="sub">Room 214 · Period 1</p></div>
   <div class="tabs" id="tabs" role="group" aria-label="Class"></div>
   <button class="voice" id="voice" title="Tap to change the voice level"><b id="vl">0</b><span id="vt">Silent</span></button>
-  <div class="when"><div class="clock" id="clock">8:00 AM</div><div class="date" id="date"></div><div class="next" id="next"></div></div>
+  <div class="when"><div class="clock" id="clock">8:00 AM</div><div class="date" id="date"></div><div class="next" id="next"></div><div class="sync" id="sync" data-s="local"></div></div>
   <div class="tools"><button id="bEdit"><svg class="i"><use href="#i-pen"/></svg><span class="lbl">Edit</span></button><button id="bPick"><svg class="i"><use href="#i-user"/></svg><span class="lbl">Pick</span></button><button id="bFull" aria-label="Full screen" title="Full screen"><svg class="i"><use href="#i-full"/></svg></button></div>
   <div class="strip" aria-hidden="true"><svg id="strip" height="30"></svg></div>
 </header>
@@ -184,12 +189,13 @@ summary{font-weight:700;cursor:pointer;min-height:32px}
       <label>Countdown date<input type="date" id="fEvD"></label>
       <label class="w">Safety banner (optional)<span class="inl"><input id="fSafe"><button type="button" id="fSafeStd">Use lab-day reminder</button></span><span>Shows a striped banner across the board. Leave blank to hide it.</span></label>
       <label class="w">Word of the day (optional)<input id="fWord" placeholder="Term: definition"><span>Leave blank to use the built-in word. Write the term, a colon, then the definition.</span></label>
-      <label class="w">Roster for this class<textarea id="fRos"></textarea><span>One name per line, for the student picker. Saved on this computer only.</span></label>
+      <label class="w">Roster for this class<textarea id="fRos"></textarea><span>One name per line, for the student picker. Kept only on the computer you type it on, for student privacy, so enter it on the board.</span></label>
       <details id="schedBox"><summary>Bell schedule: switch classes automatically</summary>
         <p class="note">At each start time the board switches to that class. You can still tap a class tab any time.</p>
         <div id="sched"></div><button type="button" id="sAdd">Add a period</button>
       </details>
     </div>
+    <p class="note" id="eSync"></p>
     <div class="acts"><button type="submit" class="pri">Save</button><button type="button" id="eCancel">Cancel</button><span class="sp"></span><button type="button" id="eClear">Clear this date</button></div>
   </form>
 </div>
@@ -496,7 +502,7 @@ function render(){
   const sf=(d.safe||'').trim();$('safe').hidden=!sf;$('safeT').textContent=sf;
   const ol=$('agL');ol.textContent='';const done=new Set(from?[]:(d.done||[]));
   lines(d.agenda).forEach((t,i)=>{const li=document.createElement('li');li.textContent=t;li.tabIndex=0;if(done.has(i))li.classList.add('done');
-    const tog=()=>{li.classList.toggle('done');if(!C.days[k]){const {evDays,...rest}=d;C.days[k]={...rest,done:[]}}const a=new Set(C.days[k].done||[]);li.classList.contains('done')?a.add(i):a.delete(i);C.days[k].done=[...a];save();if(from)render()};
+    const tog=()=>{li.classList.toggle('done');if(!C.days[k]){const {evDays,...rest}=d;C.days[k]={...rest,done:[]}}const a=new Set(C.days[k].done||[]);li.classList.contains('done')?a.add(i):a.delete(i);C.days[k].done=[...a];save();putDay(S.active,k,C.days[k]);if(from)render()};
     li.onclick=tog;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}};ol.appendChild(li)});
   if(!ol.children.length){const li=document.createElement('li');li.textContent='No agenda yet';ol.appendChild(li)}
   const ul=$('remL');ul.textContent='';lines(d.hw).forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
@@ -564,10 +570,40 @@ $('form').onsubmit=e=>{e.preventDefault();const k=F('fDate').value||today(),C=cu
   C.name=F('fName').value.trim()||conf().label;C.sub=F('fSub').value.trim();if(C.roster!==F('fRos').value)bags[S.active]=[];C.roster=F('fRos').value;
   C.days[k]={doNow:F('fDo').value.trim(),target:F('fTgt').value.trim(),agenda:F('fAg').value,hw:F('fHw').value,evName:F('fEvN').value.trim(),evDate:F('fEvD').value,word:F('fWord').value,safe:F('fSafe').value.trim(),done:[]};
   S.schedule=[...$('sched').querySelectorAll('.srow')].map(r=>({t:r.children[0].value,c:r.children[1].value})).filter(x=>x.t).sort((a,b)=>toMin(a.t)-toMin(b.t));
-  lastSched=null;save();close('ovEdit');render();tickClock();
+  putDay(S.active,k,C.days[k]);putSettings();lastSched=null;save();close('ovEdit');render();tickClock();
   toast(k===today()?'Saved':'Saved plan for '+parseKey(k).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}))};
 $('eCancel').onclick=()=>close('ovEdit');
-$('eClear').onclick=()=>{const k=F('fDate').value;if(cur().days[k]){delete cur().days[k];save();render();toast('Cleared this date')}fillDay(k)};
+$('eClear').onclick=()=>{const k=F('fDate').value;if(cur().days[k]){delete cur().days[k];delDay(S.active,k);save();render();toast('Cleared this date')}fillDay(k)};
+
+// Cloud sync: plans and settings live in this dashboard's own storage, so any device signed in to Claude sees them
+let db=null,live=false,stTimer=0;
+const SYNC_TXT={local:'Plans saved on this computer only',loading:'Loading your plans…',slow:"Can't reach saved plans yet; showing this computer's copy",ok:'Plans synced',err:'Not syncing right now; changes stay on this computer'};
+function setSync(k){const el=$('sync');el.textContent=SYNC_TXT[k];el.dataset.s=k;const n=$('eSync');if(n)n.textContent=k==='ok'?'Saves to your Claude account: open this dashboard on any signed-in device and it shows the same plans.':SYNC_TXT[k]+'.'}
+const str=v=>typeof v==='string'?v:'';
+const clean=v=>({doNow:str(v.doNow),target:str(v.target),agenda:str(v.agenda),hw:str(v.hw),evName:str(v.evName),evDate:/^\d{4}-\d\d-\d\d$/.test(v.evDate)?v.evDate:'',word:str(v.word),safe:str(v.safe),done:Array.isArray(v.done)?v.done.filter(Number.isInteger):[]});
+const wq={},wl={};
+function write(path,val){if(!db)return;wl[path]=val;wq[path]=(wq[path]||Promise.resolve()).then(()=>{if(!(path in wl))return;const v=wl[path];delete wl[path];const ref=db.doc(path);return (v===null?ref.delete():ref.set(v)).catch(e=>{setSync('err');if(e&&e.code==='quota_exceeded')toast('Storage is full: clear some old dates')})})}
+const putDay=(c,k,d)=>write(`plans/${c}_${k}`,{...clean(d),c,date:k});
+const delDay=(c,k)=>write(`plans/${c}_${k}`,null);
+const putSettings=()=>{const names={},subs={};ORDER.forEach(k=>{names[k]=S.cls[k].name;subs[k]=S.cls[k].sub});write('settings/main',{names,subs,schedule:S.schedule})};
+function applyPlans(snap){
+  const rem={};ORDER.forEach(k=>rem[k]={});
+  snap.docs.forEach(d=>{const v=d.data()||{};if(CL[v.c]&&/^\d{4}-\d\d-\d\d$/.test(v.date))rem[v.c][v.date]=clean(v)});
+  ORDER.forEach(k=>{const loc=S.cls[k].days;
+    if(snap.metadata.fromCache){Object.assign(loc,rem[k]);return}
+    if(!S.migrated){Object.keys(loc).forEach(dk=>{if(!rem[k][dk]){rem[k][dk]=clean(loc[dk]);putDay(k,dk,loc[dk])}})}
+    S.cls[k].days=rem[k]});
+  if(!snap.metadata.fromCache)S.migrated=true;
+}
+function applySettings(v){ORDER.forEach(k=>{if(v.names&&typeof v.names[k]==='string'&&v.names[k])S.cls[k].name=v.names[k];if(v.subs&&typeof v.subs[k]==='string')S.cls[k].sub=v.subs[k]});
+  if(Array.isArray(v.schedule))S.schedule=v.schedule.filter(e=>e&&/^\d\d:\d\d$/.test(e.t)&&CL[e.c]).map(e=>({t:e.t,c:e.c}))}
+async function startSync(){
+  try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
+  if(!db){setSync('local');return}
+  setSync('loading');stTimer=setTimeout(()=>{if(!live)setSync('slow')},10000);
+  db.collection('plans').onSnapshot(snap=>{applyPlans(snap);if(!snap.metadata.fromCache){live=true;clearTimeout(stTimer);setSync('ok')}save();render()},()=>{clearTimeout(stTimer);setSync('err')});
+  db.doc('settings/main').onSnapshot(snap=>{if(snap.exists){applySettings(snap.data()||{});save();render();lastSched=null;tickClock()}else if(!snap.metadata.fromCache&&!S.setUp){S.setUp=true;save();putSettings()}},()=>{});
+}
 // Picker
 const bags={};
 function pick(){const names=lines(cur().roster);if(!names.length){$('pName').textContent='Add names in Edit';$('pNote').textContent='';return}
@@ -586,6 +622,7 @@ document.addEventListener('keydown',e=>{
   if(k===' '){e.preventDefault();toggleT()}else if(k==='p')$('bPick').click();else if(k==='e')$('bEdit').click();else if(k==='f')$('bFull').click();else if('123'.includes(k)&&k)switchTo(ORDER[+k-1])});
 let rt=0;const ro=new ResizeObserver(()=>{fitAll();clearTimeout(rt);rt=setTimeout(drawStrip,200)});ro.observe(document.querySelector('main'));
 render();drawStrip();tickClock();setInterval(tickClock,1000);
+setSync('local');startSync();
 }
 </script>
 </body>
