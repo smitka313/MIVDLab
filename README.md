@@ -14,6 +14,7 @@ Everything runs locally in the browser. There is no server, no account and no in
 | `MIVD_Simulated_Run_2_Modified.csv` | Simulated practice run: the same course with grippier tires |
 | `tools/generate_sample_runs.py` | Physics simulation that produces the two practice runs |
 | `square-one-logo-transparent.png` | Logo |
+| `bio-dashboard/index.html` | Separate biology start-of-class dashboard for the classroom board (clock, Do Now, timer, agenda, word of the day, student picker) |
 
 ## Getting started
 

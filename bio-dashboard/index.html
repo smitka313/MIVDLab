@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biology class dashboard</title>
+<meta name="claude:search" content="A start-of-class dashboard for a biology classroom, sized for an interactive whiteboard or projector. It shows the date and clock, a Do Now bell ringer, the learning target, the day's agenda, a countdown timer, a biology word and fact of the day, reminders and a random student picker. Green lab-bench styling with white cards and an animated DNA helix; plans can be written ahead for any date.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday classroom tool, read from the back row
+   IDEA a lab bench: white cards laid on a green bench top, a DNA ribbon across the header
+   PICTURE the working board itself, with the Do Now large and a timer ring stained like an eosin slide
+   COLOUR chlorophyll green ground, white cards, eosin pink for time, hematoxylin purple for words
+   TYPE Lexend for display, Atkinson Hyperlegible for text (built for legibility)
+   LAYOUT board: header band, Do Now left spanning two rows, timer + agenda right, three cards along the foot; phone: one column */
+:root{color-scheme:light dark;--bg:light-dark(#11603f,#071c14);--band:light-dark(#0b4a30,#0a2a1e);--card:light-dark(#ffffff,#10301f);--ink:light-dark(#10241a,#e8f4ec);--muted:light-dark(#4a6457,#9fbcad);--line:light-dark(#d5e3da,#24503a);--pink:light-dark(#c92a64,#ff7aa6);--purple:light-dark(#5a3a9c,#bba4f2);--leaf:#b7ec7a;--soft:light-dark(#f2f7f3,#163a28)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{font-size:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.disp{font-family:Lexend,system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--soft);padding:0 .9em;font-weight:700}
+button:hover{border-color:var(--pink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.ag li:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+header{background:var(--band);color:#fff;position:relative;padding:14px max(2vw,16px) 30px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;overflow:hidden}
+.who{flex:1 1 280px}
+.who h1{font-size:clamp(28px,2.6rem,60px);line-height:1.05}
+.who p{margin:2px 0 0;color:#cfe8d9;font-size:1.15rem}
+.when{text-align:right}
+.clock{font-family:Lexend,sans-serif;font-weight:700;font-size:clamp(32px,3.4rem,80px);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.date{color:#cfe8d9;font-size:1.15rem;white-space:nowrap}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button{background:#ffffff1a;border-color:#ffffff40;color:#fff}
+.voice{display:flex;flex-direction:column;align-items:center;gap:2px;background:#ffffff14;border:1px solid #ffffff33;border-radius:12px;padding:6px 14px;min-height:44px}
+.voice b{font-family:Lexend,sans-serif;font-size:1.6rem;line-height:1;color:var(--leaf)}
+.voice span{font-size:.85rem;color:#e3f3ea;white-space:nowrap}
+.helix{position:absolute;left:0;right:0;bottom:2px;height:26px;overflow:hidden;opacity:.85;pointer-events:none}
+.helix svg{height:26px;width:200%;animation:drift 40s linear infinite}
+@keyframes drift{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.helix svg{animation:none}}
+main{padding:14px max(2vw,16px) 16px;display:grid;gap:14px}
+.card{background:var(--card);border-radius:16px;padding:16px 20px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 2px 0 #0002}
+.card h2{font-size:1.05rem;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;white-space:nowrap}
+.card h2 i{width:12px;height:12px;border-radius:50%;background:var(--pink);flex:none}
+.card h2 small{margin-left:auto;white-space:normal;font:400 .9rem "Atkinson Hyperlegible",sans-serif;color:var(--muted)}
+.fit{flex:1;overflow:hidden;font-family:Lexend,sans-serif;font-weight:600;line-height:1.22;margin:0;white-space:pre-line;font-size:1.6rem}
+#tgt .fit{color:var(--purple)}
+.note{font-size:.9rem;color:var(--muted);margin:6px 0 0}
+.ag{list-style:none;margin:0;padding:0;counter-reset:a;flex:1;overflow:hidden;font-size:1.35rem}
+.ag li{counter-increment:a;display:flex;gap:12px;align-items:baseline;padding:.32em 0;border-bottom:1px solid var(--line);cursor:pointer;border-radius:6px}
+.ag li::before{content:counter(a);font:700 .8em Lexend,sans-serif;color:#fff;background:var(--purple);border-radius:50%;width:1.6em;height:1.6em;display:grid;place-items:center;flex:none;transform:translateY(-.1em)}
+.ag li.done{color:var(--muted);text-decoration:line-through}
+.ag li.done::before{background:var(--muted)}
+.timer{flex-direction:row;align-items:center;gap:18px}
+.ring{position:relative;height:100%;max-height:15rem;aspect-ratio:1;flex:none;min-height:150px}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .tr{stroke:var(--line)}
+.ring .pr{stroke:var(--pink);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.ring output{position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(30px,3.2rem,90px)/1 Lexend,sans-serif;font-variant-numeric:tabular-nums}
+.timer.done .ring output{color:var(--pink);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.tc{display:flex;flex-direction:column;gap:8px;flex:1}
+.tc .row{display:flex;flex-wrap:wrap;gap:6px}
+.tc .row button{flex:1 1 3.6em;padding:0 .3em;white-space:nowrap}
+#go{background:var(--pink);color:#fff;border-color:var(--pink);font-size:1.2rem}
+.foot{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.word b{font:700 clamp(24px,2rem,56px)/1.1 Lexend,sans-serif;color:var(--purple)}
+.word em{font-style:normal;color:var(--muted);font-size:.95rem;display:block;margin-top:2px}
+.word p,.fact p{margin:4px 0 0;font-size:1.15rem}
+.fact{cursor:pointer}
+.rem ul{margin:0;padding-left:1.1em;font-size:1.15rem}
+.rem li{margin:.05em 0}
+.count{display:flex;align-items:baseline;gap:10px;background:var(--soft);border-radius:10px;padding:6px 12px;margin-bottom:6px;font-size:1.1rem}
+.count b{font:700 1.6rem Lexend,sans-serif;color:var(--pink);white-space:nowrap}
+@media(min-width:900px) and (min-height:560px){
+html{font-size:clamp(14px,1.04vw,42px);height:100%}
+body{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+main{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1.05fr) minmax(0,.7fr) minmax(0,.95fr);grid-template-areas:"do timer" "do agenda" "tgt agenda" "foot foot";min-height:0}
+#do{grid-area:do}#timer{grid-area:timer}#agenda{grid-area:agenda}#tgt{grid-area:tgt}.foot{grid-area:foot;grid-template-columns:repeat(3,minmax(0,1fr))}
+.foot .card{overflow:auto}
+}
+@media(max-width:899px),(max-height:559px){.fit{font-size:1.5rem}#do .fit{font-size:1.9rem;min-height:5em}.timer{flex-wrap:wrap}.ring{height:170px}}
+@media(max-width:600px){.when{text-align:left}.timer{flex-direction:column;align-items:stretch}.ring{align-self:center}}
+.ov{position:fixed;inset:0;background:#031009cc;display:none;place-items:center;padding:16px;z-index:9}
+.ov.on{display:grid}
+.dlg{background:var(--card);color:var(--ink);border-radius:18px;padding:22px;width:min(900px,100%);max-height:100%;overflow:auto}
+.dlg h2{font-size:1.6rem;margin-bottom:10px}
+.form{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.form label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:.95rem}
+.form .w{grid-column:1/-1}
+.form input,.form textarea{font-size:16px;font-weight:400;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+.form textarea{min-height:5.5em;resize:vertical}
+.form span{font-weight:400;color:var(--muted);font-size:.85rem}
+@media(max-width:600px){.form{grid-template-columns:minmax(0,1fr)}}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acts .pri{background:var(--pink);color:#fff;border-color:var(--pink)}
+.acts .sp{flex:1}
+.pick{text-align:center;padding:40px 22px}
+.pick .name{font:700 clamp(48px,8rem,200px)/1.05 Lexend,sans-serif;color:var(--purple);margin:16px 0 26px;overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#031009;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <div class="who"><h1 id="cls">Biology</h1><p id="sub">Room 214 · Period 2</p></div>
+  <button class="voice" id="voice" title="Tap to change the voice level"><b id="vl">0</b><span id="vt">Silent</span></button>
+  <div class="when"><div class="clock" id="clock">8:00 AM</div><div class="date" id="date">Friday, December 11</div></div>
+  <div class="tools"><button id="bEdit">Edit plan</button><button id="bPick">Pick a student</button><button id="bFull">Full screen</button></div>
+  <div class="helix" aria-hidden="true"><svg id="helix" preserveAspectRatio="none"></svg></div>
+</header>
+<main>
+  <section class="card" id="do"><h2><i></i>Do now<small id="dayNote"></small></h2><p class="fit" id="doT"></p></section>
+  <section class="card timer" id="timer" aria-label="Timer">
+    <div class="ring"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="44"/><circle class="pr" id="prog" cx="50" cy="50" r="44"/></svg><output id="tOut">5:00</output></div>
+    <div class="tc">
+      <div class="row" id="presets"></div>
+      <div class="row"><button id="minus" aria-label="Subtract one minute">−1 min</button><button id="plus" aria-label="Add one minute">+1 min</button></div>
+      <div class="row"><button id="go">Start</button><button id="reset">Reset</button></div>
+    </div>
+  </section>
+  <section class="card" id="agenda"><h2><i style="background:var(--purple)"></i>Today's agenda<small>tap an item when it's done</small></h2><ol class="ag" id="agL"></ol></section>
+  <section class="card" id="tgt"><h2><i style="background:var(--purple)"></i>Learning target</h2><p class="fit" id="tgtT"></p></section>
+  <div class="foot">
+    <section class="card word"><h2><i style="background:var(--leaf)"></i>Word of the day</h2><b id="wT"></b><em id="wR"></em><p id="wD"></p></section>
+    <section class="card fact" id="fact" title="Tap for another fact"><h2><i style="background:var(--leaf)"></i>Biology fact<small>tap for another</small></h2><p id="fT"></p></section>
+    <section class="card rem"><h2><i></i>Reminders &amp; homework</h2><div class="count" id="count" hidden></div><ul id="remL"></ul></section>
+  </div>
+</main>
+
+<div class="ov" id="ovEdit" role="dialog" aria-modal="true" aria-labelledby="eh">
+  <form class="dlg" id="form">
+    <h2 id="eh">Edit the plan</h2>
+    <div class="form">
+      <label>Plan for date<input type="date" id="fDate" required><span>Write plans ahead; the board shows today's, or carries the last one forward.</span></label>
+      <label>Class name<input id="fCls" maxlength="60"></label>
+      <label class="w">Line under the class name<input id="fSub" maxlength="80" placeholder="Room 214 · Period 2"></label>
+      <label class="w">Do now / bell ringer<textarea id="fDo"></textarea></label>
+      <label class="w">Learning target<input id="fTgt" placeholder="I can…"></label>
+      <label>Agenda<textarea id="fAg"></textarea><span>One item per line</span></label>
+      <label>Reminders &amp; homework<textarea id="fHw"></textarea><span>One item per line</span></label>
+      <label>Countdown to<input id="fEvN" placeholder="Unit 3 test"></label>
+      <label>Countdown date<input type="date" id="fEvD"></label>
+      <label class="w">Word of the day (optional)<input id="fWord" placeholder="Turgor pressure: pressure of water pushing against a plant cell wall"><span>Leave blank to use the built-in word. Write the term, a colon, then the definition.</span></label>
+      <label class="w">Class roster for the student picker<textarea id="fRos"></textarea><span>One name per line. Saved on this computer only.</span></label>
+    </div>
+    <div class="acts"><button type="submit" class="pri">Save</button><button type="button" id="eCancel">Cancel</button><span class="sp"></span><button type="button" id="eClear">Clear this date</button></div>
+  </form>
+</div>
+<div class="ov" id="ovPick" role="dialog" aria-modal="true" aria-label="Student picker">
+  <div class="dlg pick"><h2>Up next</h2><div class="name" id="pName"></div><div class="acts" style="justify-content:center"><button class="pri" id="pAgain">Pick again</button><button id="pClose">Close</button></div><p class="note" id="pNote"></p></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const WORDS=[
+["Homeostasis","Greek homoios “similar” + stasis “standing”","The process by which an organism keeps its internal conditions, such as temperature and pH, stable."],
+["Osmosis","Greek ōsmos “a push”","The diffusion of water across a selectively permeable membrane, from higher to lower water concentration."],
+["Diffusion","Latin diffundere “to spread out”","The movement of particles from an area of higher concentration to an area of lower concentration."],
+["Mitosis","Greek mitos “thread”","Division of a cell's nucleus that produces two genetically identical nuclei."],
+["Meiosis","Greek meiōsis “a lessening”","Cell division that halves the chromosome number, producing four genetically different gametes."],
+["Photosynthesis","Greek phōs “light” + synthesis “putting together”","The process in which plants, algae and some bacteria use light energy to make glucose from carbon dioxide and water."],
+["Cellular respiration","Latin respirare “to breathe”","The process cells use to release energy from glucose, storing it as ATP."],
+["Enzyme","Greek en “in” + zymē “leaven”","A protein that speeds up a chemical reaction without being used up."],
+["ATP","Adenosine triphosphate","The molecule cells use to store and transfer energy for their work."],
+["Allele","From allelomorph, Greek allēl- “one another”","One of the different forms of a gene."],
+["Genotype","Greek genos “birth, descent”","The genetic makeup of an organism, the alleles it carries."],
+["Phenotype","Greek phainein “to show”","The observable traits of an organism, produced by its genes and environment."],
+["Natural selection","Term popularized by Charles Darwin, 1859","The process in which individuals with traits better suited to their environment survive and reproduce more."],
+["Adaptation","Latin adaptare “to fit to”","An inherited trait that increases an organism's chance of surviving and reproducing in its environment."],
+["Ecosystem","Greek oikos “house” + system","All the living things in an area together with their nonliving surroundings."],
+["Producer","Also called an autotroph","An organism that makes its own food, usually by photosynthesis."],
+["Decomposer","Latin de- “undo” + componere “put together”","An organism, such as a fungus or bacterium, that breaks down dead matter and returns nutrients to the soil."],
+["Trophic level","Greek trophē “nourishment”","A step in a food chain or food web, such as producer, primary consumer or secondary consumer."],
+["Chromosome","Greek chrōma “color” + sōma “body”","A threadlike structure of DNA and protein that carries genes."],
+["Gene","Greek genos “birth, descent”","A segment of DNA that codes for a protein or functional RNA."],
+["Mutation","Latin mutare “to change”","A change in the sequence of DNA."],
+["Transcription","Latin transcribere “to copy”","The process of copying a gene's DNA sequence into messenger RNA."],
+["Translation","Latin translatus “carried across”","The process in which ribosomes read mRNA codons and build a protein."],
+["Codon","From code + -on","A sequence of three mRNA bases that codes for one amino acid or a stop signal."],
+["Prokaryote","Greek pro “before” + karyon “kernel”","A single-celled organism with no nucleus or membrane-bound organelles, such as a bacterium."],
+["Eukaryote","Greek eu “true” + karyon “kernel”","An organism whose cells have a nucleus and membrane-bound organelles."],
+["Organelle","Latin “little organ”","A specialized structure inside a cell that performs a specific job."],
+["Mitochondrion","Greek mitos “thread” + chondrion “granule”","The organelle where cellular respiration produces most of the cell's ATP."],
+["Ribosome","From ribonucleic acid + Greek sōma “body”","The cell structure that builds proteins."],
+["Selectively permeable","Latin permeare “to pass through”","Describes a membrane that lets some substances cross while blocking others."],
+["Active transport","Requires energy","Movement of substances across a membrane against their concentration gradient, using energy from ATP."],
+["Symbiosis","Greek sym “together” + bios “life”","A close, long-term relationship between two different species."],
+["Biodiversity","Greek bios “life” + diversity","The variety of life in an area, including genes, species and ecosystems."],
+["Carrying capacity","Ecology term","The largest population an environment can support over time."],
+["Homologous structures","Greek homologos “agreeing”","Body parts in different species that share a common ancestry, such as the bones of a human arm and a whale flipper."],
+["Heterozygous","Greek heteros “different” + zygon “yoke”","Having two different alleles for a gene, such as Bb."],
+["Dominant allele","Latin dominari “to rule”","An allele whose trait shows whenever it is present."],
+["Recessive allele","Latin recedere “to go back”","An allele whose trait shows only when two copies are present."]];
+const FACTS=[
+"If you uncoiled the DNA in one human cell, it would stretch about 2 meters.",
+"Red blood cells live about 120 days, and your body makes roughly 2 million new ones every second.",
+"The human body contains about 30 trillion human cells, and about as many bacterial cells.",
+"Mitochondria have their own DNA, and you inherit it almost entirely from your mother.",
+"Octopuses have three hearts and blue blood, colored by a copper-based protein called hemocyanin.",
+"Ocean phytoplankton produce roughly half of the oxygen made by photosynthesis on Earth.",
+"Humans and chimpanzees share about 98–99% of their DNA.",
+"Axolotls can regrow lost limbs, and even parts of their spinal cord and heart.",
+"In ideal conditions, an E. coli bacterium can divide about every 20 minutes.",
+"Honeybees tell hive mates where flowers are with a “waggle dance.”",
+"The blue whale is the largest animal known to have ever lived.",
+"The fastest nerve signals travel about 120 meters per second, around 270 miles per hour.",
+"In a ribosome, it is RNA, not protein, that links amino acids together.",
+"A lichen is a partnership between a fungus and an alga or cyanobacterium.",
+"A Venus flytrap snaps shut only when its trigger hairs are touched twice within about 20 seconds.",
+"The human genome has about 20,000 protein-coding genes, which make up only 1–2% of our DNA.",
+"Sharks have existed for over 400 million years, longer than trees.",
+"Fungi are more closely related to animals than to plants.",
+"Rosalind Franklin's X-ray image “Photo 51” (1952) was key evidence for DNA's double helix.",
+"Charles Darwin published On the Origin of Species in 1859.",
+"Gregor Mendel published his pea plant experiments on inheritance in 1866.",
+"Cohesion between water molecules helps pull water up through the xylem of the tallest trees.",
+"Chloroplasts are thought to have descended from free-living cyanobacteria engulfed by an ancient cell.",
+"A hummingbird's heart can beat more than 1,200 times a minute.",
+"The human brain has about 86 billion neurons.",
+"Viruses are not made of cells and can reproduce only inside a host cell.",
+"Tardigrades can survive drying out completely, then revive when water returns.",
+"The cells lining your stomach are replaced every few days."];
+const VOICES=[["0","Silent"],["1","Whisper"],["2","Partner talk"],["3","Group talk"]];
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>keyOf(new Date());
+const addDays=(k,n)=>{const d=parseKey(k);d.setDate(d.getDate()+n);return keyOf(d)};
+const SAMPLE={doNow:"A raisin sits in a cup of water overnight.\nPredict what it will look like in the morning, and explain why using the word osmosis.",target:"I can explain how water moves into and out of cells by osmosis.",agenda:"Do Now: raisin prediction\nNotes: diffusion vs. osmosis\nLab: eggs in corn syrup and water\nExit ticket",hw:"Finish lab analysis questions 1–4\nBring a signed safety contract\nVocab quiz Friday",evName:"Unit 3 test",evDate:addDays(today(),7),word:""};
+const SAMPLE_ROSTER="Amara\nBen\nCarlos\nDanielle\nEthan\nFatima\nGrace\nHiro\nIsabella\nJamal\nKayla\nLiam\nMaya\nNoah\nOlivia\nPriya";
+let S={g:{cls:"Biology",sub:"Room 214 · Period 2",roster:SAMPLE_ROSTER,voice:0},days:{}};
+try{const raw=localStorage.getItem('bioDash.v1');if(raw){const p=JSON.parse(raw);S={g:{...S.g,...p.g},days:p.days||{}}}}catch(e){}
+const save=()=>{try{localStorage.setItem('bioDash.v1',JSON.stringify(S))}catch(e){toast("Couldn't save on this browser")}};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)};
+function dayFor(k){
+  if(S.days[k])return{d:S.days[k],from:null};
+  const prev=Object.keys(S.days).filter(x=>x<k).sort().pop();
+  if(prev)return{d:S.days[prev],from:prev};
+  return{d:SAMPLE,from:'sample'};
+}
+const lines=s=>(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const doy=()=>{const n=new Date();return Math.floor((n-new Date(n.getFullYear(),0,0))/864e5)};
+let factI=(doy()*7)%FACTS.length;
+function fit(el,max,min){
+  el.style.fontSize=max+'rem';
+  if(!matchMedia('(min-width:900px) and (min-height:560px)').matches){el.style.fontSize='';return}
+  let s=max;
+  while(s>min&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)){s-=.1;el.style.fontSize=s.toFixed(2)+'rem'}
+}
+function fitAll(){fit($('doT'),4.2,1.3);fit($('tgtT'),2.2,1);fitList()}
+function fitList(){
+  const ol=$('agL');if(!matchMedia('(min-width:900px) and (min-height:560px)').matches){ol.style.fontSize='';return}
+  let s=1.9;ol.style.fontSize=s+'rem';
+  while(s>.9&&ol.scrollHeight>ol.clientHeight+1){s-=.05;ol.style.fontSize=s.toFixed(2)+'rem'}
+}
+function render(){
+  const k=today(),{d,from}=dayFor(k);
+  $('cls').textContent=S.g.cls||'Biology';$('sub').textContent=S.g.sub||'';
+  $('doT').textContent=d.doNow||'Tap Edit plan to add today\'s bell ringer.';
+  $('tgtT').textContent=d.target||'—';
+  $('dayNote').textContent=from==='sample'?'Sample plan: tap Edit plan to make it yours':from?'Carried over from '+parseKey(from).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}):'';
+  const ol=$('agL');ol.textContent='';
+  const done=new Set(from?[]:(d.done||[]));
+  lines(d.agenda).forEach((t,i)=>{const li=document.createElement('li');li.textContent=t;li.tabIndex=0;if(done.has(i))li.classList.add('done');
+    const tog=()=>{li.classList.toggle('done');if(!S.days[k]){S.days[k]={...d,done:[]}}const a=new Set(S.days[k].done||[]);li.classList.contains('done')?a.add(i):a.delete(i);S.days[k].done=[...a];save();if(from){render()}};
+    li.onclick=tog;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}};ol.appendChild(li)});
+  if(!ol.children.length){const li=document.createElement('li');li.textContent='No agenda yet';ol.appendChild(li)}
+  const ul=$('remL');ul.textContent='';
+  lines(d.hw).forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
+  if(!ul.children.length){const li=document.createElement('li');li.textContent='Nothing due. Enjoy!';ul.appendChild(li)}
+  const c=$('count');c.hidden=true;
+  if(d.evName&&d.evDate){const n=Math.round((parseKey(d.evDate)-parseKey(k))/864e5);if(n>=0){c.hidden=false;c.textContent='';const b=document.createElement('b');b.textContent=n===0?'Today':n===1?'Tomorrow':'In '+n+' days';const sp=document.createElement('span');sp.textContent=d.evName;c.append(b,sp)}}
+  let w=WORDS[doy()%WORDS.length];
+  if(d.word&&d.word.trim()){const i=d.word.indexOf(':');w=i>0?[d.word.slice(0,i).trim(),'',d.word.slice(i+1).trim()]:[d.word.trim(),'','']}
+  $('wT').textContent=w[0];$('wR').textContent=w[1];$('wD').textContent=w[2];
+  $('fT').textContent=FACTS[factI];
+  setVoice();
+  requestAnimationFrame(fitAll);
+}
+function setVoice(){const v=VOICES[S.g.voice||0];$('vl').textContent=v[0];$('vt').textContent=v[1]}
+$('voice').onclick=()=>{S.g.voice=((S.g.voice||0)+1)%VOICES.length;setVoice();save()};
+$('fact').onclick=()=>{factI=(factI+1)%FACTS.length;$('fT').textContent=FACTS[factI]};
+function tickClock(){const n=new Date();$('clock').textContent=n.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+  $('date').textContent=n.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  if(tickClock.last&&tickClock.last!==keyOf(n))render();tickClock.last=keyOf(n)}
+tickClock();setInterval(tickClock,1000);
+// DNA helix ribbon
+{const svg=$('helix'),W=1200,H=26,per=120,pts=[];let a='',b='',r='';
+ for(let x=0;x<=W*2;x+=6){const y1=H/2+10*Math.sin(x/per*2*Math.PI),y2=H/2-10*Math.sin(x/per*2*Math.PI);a+=(x?'L':'M')+x+' '+y1.toFixed(1);b+=(x?'L':'M')+x+' '+y2.toFixed(1)}
+ for(let x=10;x<W*2;x+=per/8){const y1=H/2+10*Math.sin(x/per*2*Math.PI),y2=H/2-10*Math.sin(x/per*2*Math.PI);const cols=['#b7ec7a','#ff9cc0','#c9b5ff','#ffe08a'];r+=`<line x1="${x}" y1="${y1.toFixed(1)}" x2="${x}" y2="${y2.toFixed(1)}" stroke="${cols[Math.round(x/(per/8))%4]}" stroke-width="3"/>`}
+ svg.setAttribute('viewBox',`0 0 ${W*2} ${H}`);
+ svg.innerHTML=r+`<path d="${a}" fill="none" stroke="#ffffff" stroke-width="2.5"/><path d="${b}" fill="none" stroke="#ff9cc0" stroke-width="2.5"/>`}
+// Timer
+const C=2*Math.PI*44;$('prog').style.strokeDasharray=C;
+const T={total:300000,left:300000,run:false,end:0,ac:null};
+const fmt=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+pad(s%60)};
+function drawT(){$('tOut').textContent=fmt(T.left);$('prog').style.strokeDashoffset=C*(1-(T.total?T.left/T.total:0));$('go').textContent=T.run?'Pause':(T.left<T.total&&T.left>0?'Resume':'Start')}
+function setT(ms){T.run=false;T.total=T.left=Math.max(0,Math.min(ms,5940000));$('timer').classList.remove('done');drawT()}
+[1,2,3,5,10,15].forEach(m=>{const b=document.createElement('button');b.textContent=m+' min';b.onclick=()=>setT(m*60000);$('presets').appendChild(b)});
+$('plus').onclick=()=>{if(T.run){T.end+=60000;T.total+=60000}else{T.total+=60000;T.left+=60000}$('timer').classList.remove('done');drawT()};
+$('minus').onclick=()=>{if(T.left<=60000)return;if(T.run){T.end-=60000}else{T.left-=60000}T.total=Math.max(T.total-60000,T.left);drawT()};
+function toggleT(){
+  try{T.ac=T.ac||new (window.AudioContext||window.webkitAudioContext)();T.ac.resume()}catch(e){}
+  if(T.run){T.left=Math.max(0,T.end-Date.now());T.run=false}
+  else{if(T.left<=0)T.left=T.total;if(!T.left)return;T.end=Date.now()+T.left;T.run=true;$('timer').classList.remove('done')}
+  drawT();
+}
+$('go').onclick=toggleT;$('reset').onclick=()=>setT(T.total);
+function chime(){if(!T.ac)return;try{[0,.35,.7].forEach((t,i)=>{const o=T.ac.createOscillator(),g=T.ac.createGain();o.frequency.value=[660,880,990][i];o.connect(g);g.connect(T.ac.destination);const s=T.ac.currentTime+t;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.4,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.3);o.start(s);o.stop(s+.32)})}catch(e){}}
+setInterval(()=>{if(!T.run)return;T.left=Math.max(0,T.end-Date.now());if(T.left===0){T.run=false;$('timer').classList.add('done');chime()}drawT()},200);
+drawT();
+// Editor
+const F=id=>$(id);
+function fillForm(k){const {d}=dayFor(k);F('fDate').value=k;F('fCls').value=S.g.cls||'';F('fSub').value=S.g.sub||'';F('fDo').value=d.doNow||'';F('fTgt').value=d.target||'';F('fAg').value=d.agenda||'';F('fHw').value=d.hw||'';F('fEvN').value=d.evName||'';F('fEvD').value=d.evDate||'';F('fWord').value=d.word||'';F('fRos').value=S.g.roster||''}
+let lastFocus=null;
+function open(id){lastFocus=document.activeElement;$(id).classList.add('on')}
+function close(id){$(id).classList.remove('on');lastFocus&&lastFocus.focus&&lastFocus.focus()}
+$('bEdit').onclick=()=>{fillForm(today());open('ovEdit');F('fDo').focus()};
+F('fDate').onchange=()=>{if(F('fDate').value){const keep=[F('fCls').value,F('fSub').value,F('fRos').value];fillForm(F('fDate').value);[F('fCls').value,F('fSub').value,F('fRos').value]=keep}};
+$('form').onsubmit=e=>{e.preventDefault();const k=F('fDate').value||today();
+  S.g.cls=F('fCls').value.trim();S.g.sub=F('fSub').value.trim();S.g.roster=F('fRos').value;bag=[];
+  S.days[k]={doNow:F('fDo').value.trim(),target:F('fTgt').value.trim(),agenda:F('fAg').value,hw:F('fHw').value,evName:F('fEvN').value.trim(),evDate:F('fEvD').value,word:F('fWord').value,done:[]};
+  save();close('ovEdit');render();toast(k===today()?'Saved':'Saved plan for '+parseKey(k).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}))};
+$('eCancel').onclick=()=>close('ovEdit');
+$('eClear').onclick=()=>{const k=F('fDate').value;if(S.days[k]){delete S.days[k];save();render();toast('Cleared '+k)}fillForm(k)};
+// Picker
+let bag=[];
+function pick(){const names=lines(S.g.roster);if(!names.length){$('pName').textContent='Add names in Edit plan';$('pNote').textContent='';return}
+  if(!bag.length){bag=names.slice();for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}
+  const chosen=bag.pop();const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;let n=reduce?0:12;
+  const spin=()=>{if(n-->0){$('pName').textContent=names[Math.floor(Math.random()*names.length)];setTimeout(spin,60+(12-n)*12)}else{$('pName').textContent=chosen;$('pNote').textContent=bag.length?bag.length+' left before anyone repeats':'Everyone has had a turn; the next pick starts a new round'}};spin()}
+$('bPick').onclick=()=>{open('ovPick');pick();$('pAgain').focus()};
+$('pAgain').onclick=pick;$('pClose').onclick=()=>close('ovPick');
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)close(o.id)}));
+$('bFull').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){toast('Full screen is blocked here. Press F11 in the browser instead.')}};
+document.addEventListener('keydown',e=>{
+  const ed=$('ovEdit').classList.contains('on'),pk=$('ovPick').classList.contains('on');
+  if(e.key==='Escape'){if(ed)close('ovEdit');if(pk)close('ovPick');return}
+  if(ed||/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)||e.target.closest('.ag'))return;
+  if(e.key===' '){e.preventDefault();toggleT()}else if(e.key==='p'||e.key==='P'){$('bPick').click()}else if(e.key==='e'||e.key==='E'){$('bEdit').click()}else if(e.key==='f'||e.key==='F'){$('bFull').click()}});
+const ro=new ResizeObserver(()=>fitAll());ro.observe(document.querySelector('main'));
+render();
+}
+</script>
+</body>
+</html>
