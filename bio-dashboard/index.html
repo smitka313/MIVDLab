@@ -86,7 +86,7 @@ header{color:#fff;position:relative;padding:14px max(2vw,16px) 46px;display:flex
 .loud>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1vh;animation:loudPulse 1s ease-in-out infinite}
 .loud .i{width:12vh;height:12vh}
 .loud b{font:800 min(16vw,26vh)/1 var(--disp),sans-serif;text-transform:uppercase;letter-spacing:.02em}
-.loud span{font:700 min(4vw,6vh)/1.2 var(--disp),sans-serif}
+.loud span{font:700 min(3.6vw,6vh)/1.25 var(--disp),sans-serif;padding:0 4vw}
 @keyframes loudIn{from{opacity:0}}
 @keyframes loudPulse{50%{transform:scale(1.04)}}
 @media(prefers-reduced-motion:reduce){.loud,.loud>div{animation:none}}
@@ -239,7 +239,7 @@ body.peeking #agL li{cursor:default}
   <div class="meter"><div class="mtop"><span>Noise level</span><b id="mVal">–</b></div><div class="mbar" id="mBar"><i id="mFill"></i><i class="mth" id="mTh"></i></div>
     <div class="mctl"><button id="mStart" type="button">Start noise monitor</button><label title="Warn when the room gets louder than this">Warn at <input type="range" id="mSens" min="45" max="85" step="1"> <output id="mSensV"></output></label><span id="mMsg"></span></div></div>
 </div>
-<div class="loud" id="loud" hidden role="alert" aria-live="assertive"><div><svg class="i"><use href="#i-nophone"/></svg><b>Too loud</b><span>Testing in progress. Silence, please.</span></div></div>
+<div class="loud" id="loud" hidden role="alert" aria-live="assertive"><div><svg class="i"><use href="#i-nophone"/></svg><b>Too loud</b><span>Please respect others who are actively testing.<br>Thank you.</span></div></div>
 <div class="safe" id="safe" hidden><span id="safeT"></span></div>
 <main>
   <section class="card" id="agenda"><h2><span class="ic"><svg class="i"><use href="#i-list"/></svg></span><span id="agH">Today's agenda</span><span class="chip" id="prog2"></span></h2>
