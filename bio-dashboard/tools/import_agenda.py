@@ -8,14 +8,19 @@ already stored, and writes one JSON file per plan that changed plus a
 manifest for db_write_files.
 
 Usage:
-  import_agenda.py DECK.pptx EXISTING.txt OUT_DIR [--today YYYY-MM-DD] [--back 7] [--ahead 60]
+  import_agenda.py DECK.pptx EXISTING.txt OUT_DIR [--settings SETTINGS.json] [--today YYYY-MM-DD] [--back 7] [--ahead 60]
+
+Slides that say "Early release today" or "Early release tomorrow" mark that
+date (or the next weekday) as an early release day in settings/main, one
+date per week (see pick_early). Only dates from today on are added, and
+none are removed, so dates ticked by hand stay.
 
 EXISTING.txt is a db_list as_file dump of the "plans" collection (one JSON
 object per line with id, data, version). OUT_DIR receives the plan files
 manifest.json and ops.json (ready for db_write). A plan is rewritten only when its slide changed since the
 last import, so check-offs made on the board survive.
 """
-import argparse, datetime, hashlib, json, os, re, sys
+import argparse, collections, datetime, hashlib, json, os, re, sys
 from zoneinfo import ZoneInfo
 from pptx import Presentation
 
@@ -23,6 +28,14 @@ DATE_RE = re.compile(r"(?:mon|tues|wednes|thurs|fri|satur|sun)day\s+(\d{1,2})/(\
 CLASS_LABELS = {"ap bio": "ap", "ap biology": "ap", "biology": "bio", "bio": "bio"}
 CALLOUT = re.compile(r"explosion|speech|callout|star|cloud|banner|wave|bubble", re.I)
 MOVE_TO_REMINDERS = re.compile(r"^(reminder|homework)\b", re.I)
+EARLY_RE = re.compile(r"early\s+release\s+(today|tomorrow)", re.I)
+
+
+def next_school_day(iso):
+    d = datetime.date.fromisoformat(iso) + datetime.timedelta(days=1)
+    while d.weekday() >= 5:
+        d += datetime.timedelta(days=1)
+    return d.isoformat()
 
 
 def clean(t):
@@ -65,6 +78,9 @@ def parse_slide(slide):
             reminders.append(" ".join(t for _, t in lines))
     if not date or body is None:
         return None
+    early = set()
+    for m in EARLY_RE.finditer(" ".join(clean(sh.text_frame.text) for sh in shapes)):
+        early.add(date if m.group(1).lower() == "today" else next_school_day(date))
     agenda, moved = [], False
     for level, t in shape_lines(body):
         if level == 0:
@@ -79,25 +95,48 @@ def parse_slide(slide):
         elif agenda:
             agenda.append("- " + t)
     return {"date": date, "classes": sorted(classes) or ["ap", "bio"],
-            "agenda": "\n".join(agenda), "hw": "\n".join(dict.fromkeys(r for r in reminders if r))}
+            "agenda": "\n".join(agenda), "hw": "\n".join(dict.fromkeys(r for r in reminders if r)), "early": sorted(early)}
+
+
+def pick_early(votes):
+    """One early release date per school week.
+
+    Slides are often copied without changing their date, so a single slide's
+    "today" or "tomorrow" can be off by a day. All mentions in one week are
+    pooled. A Wednesday that gets any mention wins (early release here is
+    almost always a Wednesday); otherwise the most-mentioned date wins.
+    """
+    weeks = collections.defaultdict(collections.Counter)
+    for d, n in votes.items():
+        weeks[datetime.date.fromisoformat(d).isocalendar()[:2]][d] += n
+    out = []
+    for c in weeks.values():
+        wed = [d for d in c if datetime.date.fromisoformat(d).weekday() == 2]
+        out.append(max(wed, key=c.get) if wed else max(sorted(c), key=c.get))
+    return sorted(out)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("deck"); ap.add_argument("existing"); ap.add_argument("out")
+    ap.add_argument("--settings", help="db_get JSON of settings/main (id, data, version); early release dates found on slides are added to it")
     ap.add_argument("--today"); ap.add_argument("--back", type=int, default=7); ap.add_argument("--ahead", type=int, default=60)
     a = ap.parse_args()
     today = datetime.date.fromisoformat(a.today) if a.today else datetime.datetime.now(ZoneInfo("America/Detroit")).date()
     lo, hi = (today - datetime.timedelta(days=a.back)).isoformat(), (today + datetime.timedelta(days=a.ahead)).isoformat()
 
-    plans = {}
+    plans, votes = {}, collections.Counter()
     for slide in Presentation(a.deck).slides:
         if slide._element.get("show") == "0":
             continue
         p = parse_slide(slide)
+        if p:
+            votes.update(p["early"])
         if p and lo <= p["date"] <= hi:
             for c in p["classes"]:
                 plans[f"{c}_{p['date']}"] = (c, p)  # later slides win
+
+    early = {d for d in pick_early(votes) if today.isoformat() <= d <= hi}
 
     existing = {}
     if os.path.exists(a.existing):
@@ -135,6 +174,21 @@ def main():
         if "ifVersion" in e:
             o["ifVersion"] = e["ifVersion"]
         ops.append(o)
+    if a.settings and early:
+        st = json.load(open(a.settings, encoding="utf-8"))
+        st = st.get("doc", st)  # accept either the doc or a wrapper
+        data = dict(st.get("data") or {})
+        have = set(data.get("early") or [])
+        new = sorted(early - have)
+        if new:
+            data["early"] = sorted(have | early)
+            o = {"op": "set", "path": "settings/main", "data": data}
+            if st.get("version"):
+                o["ifVersion"] = st["version"]
+            ops.append(o)
+            report.append("early release added: " + ", ".join(new))
+    elif early and not a.settings:
+        report.append("early release dates seen (pass --settings to save): " + ", ".join(sorted(early)))
     json.dump(ops, open(os.path.join(a.out, "ops.json"), "w", encoding="utf-8"), ensure_ascii=False)
     print(f"today={today} window={lo}..{hi} slides_in_window={len(plans)} to_write={len(manifest)}")
     print("\n".join(report))
