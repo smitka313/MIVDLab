@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Classroom dashboard</title>
-<meta name="claude:search" content="A start-of-class dashboard for an interactive whiteboard or projector, with three switchable classes: Biology, AP Biology and Mechatronics, each with its own look. It shows the clock and date, a Do Now, learning target, agenda, countdown timer dial, term and fact of the day, reminders, a lab safety banner and a random student picker. Plans are written ahead per class and date, sync to every signed-in device, and a bell schedule can switch classes automatically.">
+<meta name="claude:search" content="A start-of-class dashboard for an interactive whiteboard or projector, with three switchable classes: Biology, AP Biology and Mechatronics, each with its own look. It centers on a large agenda with a current-step marker and a reminders list with a countdown, plus the clock and date, an optional Do Now, a countdown timer dial, term and fact of the day, reminders, a lab safety banner and a random student picker. Plans are written ahead per class and date, sync to every signed-in device, and a bell schedule can switch classes automatically.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Chakra+Petch:wght@500;600;700&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -57,21 +57,41 @@ header{color:#fff;position:relative;padding:14px max(2vw,16px) 46px;display:flex
 .safe[hidden]{display:none}
 .safe span{background:#141c18;color:#fff;font:700 1.35rem/1.2 var(--disp),sans-serif;padding:6px 18px;border-radius:calc(var(--r) - 6px);text-align:center}
 main{flex:1;padding:14px max(2vw,16px) 16px;display:grid;gap:14px}
-.card{background:var(--card);border-radius:var(--r);padding:16px 20px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 1px 0 #0003,0 8px 24px -16px #0008}
-.card h2{font:600 1.1rem/1.2 var(--disp),sans-serif;color:var(--muted);display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
-.ic{width:2.1rem;height:2.1rem;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acct);flex:none}
+.card{background:var(--card);border-radius:var(--r);padding:18px 22px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 1px 0 #0000001a,0 14px 32px -20px #000c}
+.card h2{font:600 1.2rem/1.2 var(--disp),sans-serif;color:var(--ink);display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.ic{width:2.2rem;height:2.2rem;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acct);flex:none}
 body[data-c=mech] .ic{border-radius:6px}
-.hot .ic{background:var(--acc);color:#fff}
-.hot{color:var(--acct)!important}
-.card h2 small{margin-left:auto;font:400 .9rem "Atkinson Hyperlegible",sans-serif;color:var(--muted)}
-.fit{flex:1;overflow:hidden;font-family:var(--disp),sans-serif;font-weight:600;line-height:1.22;margin:0;white-space:pre-line;font-size:1.6rem}
-#tgt .fit{color:var(--acc2t)}
-.ag{list-style:none;margin:0;padding:0;counter-reset:a;flex:1;overflow:hidden;font-size:1.35rem}
-.ag li{counter-increment:a;display:flex;gap:12px;align-items:baseline;padding:.32em 0;border-bottom:1px solid var(--line);cursor:pointer;border-radius:6px}
-.ag li::before{content:counter(a);font:700 .8em var(--disp),sans-serif;color:#fff;background:var(--acc2);border-radius:50%;width:1.6em;height:1.6em;display:grid;place-items:center;flex:none;transform:translateY(-.1em)}
-body[data-c=mech] .ag li::before{border-radius:4px}
-.ag li.done{color:var(--muted);text-decoration:line-through}
-.ag li.done::before{content:"✓";background:var(--muted)}
+.chip{margin-left:auto;font:600 .95rem var(--disp),sans-serif;color:var(--acc2t);background:color-mix(in srgb,var(--acc2) 12%,transparent);border-radius:999px;padding:.3em .85em;white-space:nowrap}
+.chip:empty{display:none}
+.donow{background:color-mix(in srgb,var(--acc) 8%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 28%,transparent);border-radius:calc(var(--r) - 4px);padding:12px 18px;margin-bottom:14px;flex:none}
+.donow[hidden]{display:none}
+.donow b{display:block;font:700 .95rem var(--disp),sans-serif;color:var(--acct);margin-bottom:2px}
+.donow p{margin:0;font:600 1.6rem/1.25 var(--disp),sans-serif;white-space:pre-line;overflow:hidden}
+.ag{list-style:none;margin:0;padding:0;flex:1;min-height:0;overflow:hidden;font-size:1.6rem;display:flex;flex-direction:column;gap:.15em}
+.ag li{display:flex;gap:.6em;align-items:center;padding:.32em .45em;border-radius:12px;cursor:pointer;line-height:1.2;font-family:var(--disp),sans-serif;font-weight:500}
+.ag .n{font:700 .78em/1 var(--disp),sans-serif;color:var(--acc2t);background:color-mix(in srgb,var(--acc2) 13%,transparent);border-radius:50%;width:1.8em;height:1.8em;display:grid;place-items:center;flex:none}
+body[data-c=mech] .ag .n{border-radius:6px}
+.ag .t{flex:1}
+.ag li.cur{background:color-mix(in srgb,var(--acc2) 10%,transparent);font-weight:600}
+.ag li.cur .n{background:var(--acc2);color:#fff}
+.ag .now{font:700 .5em var(--disp),sans-serif;color:#fff;background:var(--acc);border-radius:999px;padding:.4em .9em;flex:none;display:none;white-space:nowrap}
+.ag li.cur .now{display:block}
+.ag li.done{color:var(--muted)}
+.ag li.done .t{text-decoration:line-through;text-decoration-thickness:2px}
+.ag li.done .n{background:var(--soft);color:var(--muted)}
+.ag li.empty{cursor:default;color:var(--muted)}
+.hint{font-size:.85rem;color:var(--muted);margin:10px 0 0;flex:none}
+.count{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:16px;background:var(--acc);color:#fff;border-radius:calc(var(--r) - 4px);padding:12px 18px;margin-bottom:14px;flex:none}
+.count[hidden]{display:none}
+.count .num{font:700 3rem/1 var(--disp),sans-serif;grid-row:span 2;font-variant-numeric:tabular-nums}
+.count .u{font-size:1rem;opacity:.9}
+.count .ev{font:700 1.4rem/1.15 var(--disp),sans-serif}
+.rem ul{list-style:none;margin:0;padding:0;flex:1;min-height:0;overflow:hidden;font-size:1.45rem;display:flex;flex-direction:column;gap:.4em}
+.rem li{display:flex;gap:.6em;align-items:baseline;line-height:1.25}
+.rem li::before{content:"";width:.5em;height:.5em;border-radius:50%;background:var(--acc);flex:none;transform:translateY(-.12em)}
+body[data-c=mech] .rem li::before{border-radius:2px}
+.rem li.empty{color:var(--muted)}
+.rem li.empty::before{background:var(--line)}
 .timer{flex-direction:row;align-items:center;gap:18px}
 .ring{position:relative;height:100%;max-height:16rem;aspect-ratio:1;flex:none;min-height:150px;container-type:size}
 .ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
@@ -88,25 +108,24 @@ body[data-c=mech] .ag li::before{border-radius:4px}
 .tc .row{display:flex;flex-wrap:wrap;gap:6px}
 .tc .row button{flex:1 1 3.6em;padding:0 .3em;white-space:nowrap}
 #go{background:var(--acc);color:#fff;border-color:var(--acc);font-size:1.2rem}
-.foot{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
-.word b{font:700 1.75em/1.1 var(--disp),sans-serif;color:var(--acc2t)}
-.word em{font-style:normal;color:var(--muted);font-size:.85em;display:block;margin-top:2px}
-.foot .card{font-size:1.15rem}
-.foot .card h2{font-size:1.1rem}
-.word p,.fact p{margin:4px 0 0;font-size:1em}
+.extras{flex-direction:row;padding:14px 0;font-size:1.1rem}
+.extras>div{flex:1;padding:0 22px;min-width:0;overflow:hidden}
+.extras>div+div{border-left:1px solid var(--line)}
+.extras h3{font:600 .95rem var(--disp),sans-serif;color:var(--muted);margin:0 0 4px;display:flex;gap:8px;align-items:center}
+.extras h3 svg{color:var(--acct)}
+.extras h3 small{margin-left:auto;font:400 .85rem "Atkinson Hyperlegible",sans-serif}
+.word b{font:700 1.45em/1.1 var(--disp),sans-serif;color:var(--acc2t)}
+.word em{font-style:normal;color:var(--muted);font-size:.85em;margin-left:.6em}
+.word p,.fact p{margin:4px 0 0}
 .fact{cursor:pointer}
-.rem ul{margin:0;padding-left:1.1em;font-size:1em}
-.rem li{margin:.05em 0}
-.count{display:flex;align-items:baseline;gap:10px;background:var(--soft);border-radius:10px;padding:6px 12px;margin-bottom:6px;font-size:.95em}
-.count b{font:700 1.45em var(--disp),sans-serif;color:var(--acct);white-space:nowrap}
 @media(min-width:900px) and (min-height:560px){
 html{font-size:clamp(14px,1.04vw,42px);height:100%}
 body{height:100%}
-main{min-height:0;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1.05fr) minmax(0,.7fr) minmax(0,1.1fr);grid-template-areas:"do timer" "do agenda" "tgt agenda" "foot foot"}
-#do{grid-area:do}#timer{grid-area:timer}#agenda{grid-area:agenda}#tgt{grid-area:tgt}.foot{grid-area:foot;grid-template-columns:repeat(3,minmax(0,1fr))}
-.foot .card{overflow:hidden}
+main{min-height:0;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:minmax(0,1.25fr) minmax(0,.9fr) minmax(0,.5fr);grid-template-areas:"agenda rem" "agenda timer" "extras extras"}
+#agenda{grid-area:agenda}#rem{grid-area:rem}#timer{grid-area:timer}#extras{grid-area:extras}
+.donow p{max-height:24vh}
 }
-@media(max-width:899px),(max-height:559px){#do .fit{font-size:1.9rem;min-height:5em}.timer{flex-wrap:wrap}.ring{height:170px}}
+@media(max-width:899px),(max-height:559px){.ag{font-size:1.35rem}.rem ul{font-size:1.2rem}.donow p{font-size:1.4rem}.extras{flex-direction:column;gap:14px}.extras>div{overflow:visible}.extras>div+div{border-left:0;border-top:1px solid var(--line);padding-top:14px}.timer{flex-wrap:wrap}.ring{height:170px}}
 @media(max-width:600px){.when{text-align:left}.timer{flex-direction:column;align-items:stretch}.ring{align-self:center}.tools .lbl{display:none}.tabs{border-radius:18px}.tabs button{padding:0 .8em;font-size:.95rem}}
 .ov{position:fixed;inset:0;background:#030806cc;display:none;place-items:center;padding:16px;z-index:9}
 .ov.on{display:grid}
@@ -118,7 +137,9 @@ main{min-height:0;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-templ
 .form input,.form textarea,.form select{font-size:16px;font-weight:400;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);min-height:44px}
 .form textarea{min-height:5.5em;resize:vertical}
 .form span{font-weight:400;color:var(--muted);font-size:.85rem}
-.inl{display:flex;gap:8px}.inl input{flex:1}
+.inl{display:flex;gap:8px;flex-wrap:wrap}.inl input{flex:1 1 14em}
+.form textarea.tall{min-height:8em}
+details .form{margin-top:10px}
 details{grid-column:1/-1;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 summary{font-weight:700;cursor:pointer;min-height:32px}
 .srow{display:flex;gap:8px;margin:8px 0;flex-wrap:wrap}
@@ -156,7 +177,10 @@ summary{font-weight:700;cursor:pointer;min-height:32px}
 </header>
 <div class="safe" id="safe" hidden><span id="safeT"></span></div>
 <main>
-  <section class="card" id="do"><h2 class="hot"><span class="ic"><svg class="i"><use href="#i-pen"/></svg></span>Do now<small id="dayNote"></small></h2><p class="fit" id="doT"></p></section>
+  <section class="card" id="agenda"><h2><span class="ic"><svg class="i"><use href="#i-list"/></svg></span>Today's agenda<span class="chip" id="prog2"></span></h2>
+    <div class="donow" id="do" hidden><b>Do now</b><p id="doT"></p></div>
+    <ol class="ag" id="agL"></ol><p class="hint" id="hint"></p></section>
+  <section class="card rem" id="rem"><h2><span class="ic"><svg class="i"><use href="#i-bell"/></svg></span>Reminders &amp; homework</h2><div class="count" id="count" hidden></div><ul id="remL"></ul></section>
   <section class="card timer" id="timer" aria-label="Timer">
     <div class="ring"><svg viewBox="0 0 100 100" id="dial"><circle class="tr" cx="50" cy="50" r="41"/><circle class="pr" id="prog" cx="50" cy="50" r="41"/></svg><output id="tOut">5:00</output></div>
     <div class="tc">
@@ -165,31 +189,29 @@ summary{font-weight:700;cursor:pointer;min-height:32px}
       <div class="row"><button id="go">Start</button><button id="reset">Reset</button></div>
     </div>
   </section>
-  <section class="card" id="agenda"><h2><span class="ic"><svg class="i"><use href="#i-list"/></svg></span>Today's agenda<small>tap an item when it's done</small></h2><ol class="ag" id="agL"></ol></section>
-  <section class="card" id="tgt"><h2><span class="ic"><svg class="i"><use href="#i-target"/></svg></span>Learning target</h2><p class="fit" id="tgtT"></p></section>
-  <div class="foot">
-    <section class="card word"><h2><span class="ic"><svg class="i"><use href="#i-book"/></svg></span><span id="wLbl">Word of the day</span></h2><b id="wT"></b><em id="wR"></em><p id="wD"></p></section>
-    <section class="card fact" id="fact" title="Tap for another fact"><h2><span class="ic"><svg class="i"><use href="#i-bulb"/></svg></span><span id="fLbl">Biology fact</span><small>tap for another</small></h2><p id="fT"></p></section>
-    <section class="card rem"><h2><span class="ic"><svg class="i"><use href="#i-bell"/></svg></span>Reminders &amp; homework</h2><div class="count" id="count" hidden></div><ul id="remL"></ul></section>
-  </div>
+  <section class="card extras" id="extras">
+    <div class="word"><h3><svg class="i"><use href="#i-book"/></svg><span id="wLbl">Word of the day</span></h3><b id="wT"></b><em id="wR"></em><p id="wD"></p></div>
+    <div class="fact" id="fact" title="Tap for another fact"><h3><svg class="i"><use href="#i-bulb"/></svg><span id="fLbl">Biology fact</span><small>tap for another</small></h3><p id="fT"></p></div>
+  </section>
 </main>
 
 <div class="ov" id="ovEdit" role="dialog" aria-modal="true" aria-labelledby="eh">
   <form class="dlg" id="form">
     <h2 id="eh">Edit the plan</h2>
     <div class="form">
-      <label>Plan for date<input type="date" id="fDate" required><span>Write plans ahead; the board shows today's, or carries the last one forward.</span></label>
-      <label>Class name<input id="fName" maxlength="40"></label>
-      <label class="w">Line under the class name<input id="fSub" maxlength="80" placeholder="Room 214 · Period 1"></label>
-      <label class="w">Do now / bell ringer<textarea id="fDo"></textarea></label>
-      <label class="w">Learning target<input id="fTgt" placeholder="I can…"></label>
-      <label>Agenda<textarea id="fAg"></textarea><span>One item per line</span></label>
-      <label>Reminders &amp; homework<textarea id="fHw"></textarea><span>One item per line</span></label>
-      <label>Countdown to<input id="fEvN" placeholder="Unit test"></label>
+      <label class="w" style="max-width:24em">Plan for date<input type="date" id="fDate" required><span>Plan ahead any night; the board shows today's plan.</span></label>
+      <label class="w">Agenda<textarea id="fAg" class="tall"></textarea><span>One item per line, in order. Tap items on the board as you finish them.</span></label>
+      <label class="w">Reminders &amp; homework<textarea id="fHw"></textarea><span>One item per line</span></label>
+      <label>Countdown to (optional)<input id="fEvN" placeholder="Unit test"></label>
       <label>Countdown date<input type="date" id="fEvD"></label>
-      <label class="w">Safety banner (optional)<span class="inl"><input id="fSafe"><button type="button" id="fSafeStd">Use lab-day reminder</button></span><span>Shows a striped banner across the board. Leave blank to hide it.</span></label>
+      <label class="w">Do now (optional)<textarea id="fDo"></textarea><span>Shows above the agenda. Leave blank to hide it.</span></label>
+      <label class="w">Safety banner (optional)<span class="inl"><input id="fSafe"><button type="button" id="fSafeStd">Use lab-day reminder</button></span><span>A striped banner across the top of the board. Leave blank to hide it.</span></label>
       <label class="w">Word of the day (optional)<input id="fWord" placeholder="Term: definition"><span>Leave blank to use the built-in word. Write the term, a colon, then the definition.</span></label>
-      <label class="w">Roster for this class<textarea id="fRos"></textarea><span>One name per line, for the student picker. Kept only on the computer you type it on, for student privacy, so enter it on the board.</span></label>
+      <details><summary>Class name, period and roster</summary><div class="form">
+        <label>Class name<input id="fName" maxlength="40"></label>
+        <label>Line under the class name<input id="fSub" maxlength="80" placeholder="Room 214 · Period 1"></label>
+        <label class="w">Roster for this class<textarea id="fRos"></textarea><span>One name per line, for the student picker. Kept only on the computer you type it on, for student privacy, so enter it on the board.</span></label>
+      </div></details>
       <details id="schedBox"><summary>Bell schedule: switch classes automatically</summary>
         <p class="note">At each start time the board switches to that class. You can still tap a class tab any time.</p>
         <div id="sched"></div><button type="button" id="sAdd">Add a period</button>
@@ -412,13 +434,13 @@ const MECH_F=[
 const CL={
 bio:{label:'Biology',sub:'Room 214 · Period 1',wLbl:'Word of the day',fLbl:'Biology fact',words:BIO_W,facts:BIO_F,safe:'Lab day: goggles on, hair tied back, no food or drink',
  roster:"Amara\nBen\nCarlos\nDanielle\nEthan\nFatima\nGrace\nHiro\nIsabella\nJamal\nKayla\nLiam\nMaya\nNoah\nOlivia\nPriya",
- sample:{doNow:"A raisin sits in a cup of water overnight.\nPredict what it will look like in the morning, and explain why using the word osmosis.",target:"I can explain how water moves into and out of cells by osmosis.",agenda:"Do Now: raisin prediction\nNotes: diffusion vs. osmosis\nLab: eggs in corn syrup and water\nExit ticket",hw:"Finish lab analysis questions 1–4\nBring a signed safety contract\nVocab quiz Friday",evName:"Unit 3 test",evDays:7,safe:''}},
+ sample:{doNow:"What will a raisin look like after a night in water? Explain using the word osmosis.",target:"",agenda:"Do Now: raisin prediction\nNotes: diffusion vs. osmosis\nDemo: dye in hot and cold water\nLab: eggs in corn syrup and water\nExit ticket",hw:"Finish lab analysis questions 1–4\nBring a signed safety contract\nVocab quiz Friday\nPicture day is Tuesday",evName:"Unit 3 test",evDays:7,safe:''}},
 ap:{label:'AP Biology',sub:'Room 214 · Period 3',wLbl:'Term of the day',fLbl:'AP Bio fact',words:AP_W,facts:AP_F,safe:'Lab day: goggles and gloves on, no food or drink',
  roster:"Aaliyah\nBrandon\nChloe\nDevin\nElena\nGabriel\nHannah\nIsaac\nJasmine\nKevin\nLeah\nMarcus\nNadia\nOwen",
- sample:{doNow:"A poison makes the inner mitochondrial membrane leaky to protons.\nPredict what happens to ATP production and to oxygen use. Justify your prediction.",target:"I can explain how a proton gradient drives ATP synthesis by chemiosmosis.",agenda:"Do Now: leaky membrane prediction\nModel: electron transport chain\nFRQ practice: cellular respiration\nUnit 3 progress check review",hw:"Unit 3 progress check (multiple choice)\nRead about oxidative phosphorylation\nLab report draft due Monday",evName:"Unit 3 exam",evDays:5,safe:''}},
+ sample:{doNow:"If the inner mitochondrial membrane leaked protons, what would happen to ATP production? Justify.",target:"",agenda:"Do Now: leaky membrane prediction\nModel: electron transport chain\nFRQ practice: cellular respiration\nPartner review of FRQ answers\nUnit 3 progress check review",hw:"Unit 3 progress check (multiple choice)\nRead about oxidative phosphorylation\nLab report draft due Monday",evName:"Unit 3 exam",evDays:5,safe:''}},
 mech:{label:'Mechatronics',sub:'Room 214 · Period 5',wLbl:'Term of the day',fLbl:'Engineering fact',words:MECH_W,facts:MECH_F,safe:'Shop day: safety glasses on, sleeves rolled up, no loose jewelry',
  roster:"Andre\nBella\nCameron\nDiego\nEmily\nFinn\nGia\nHunter\nIvy\nJordan\nKai\nLogan\nMia\nNathan\nRiley",
- sample:{doNow:"A motor spins a 12-tooth gear at 1,200 RPM. It meshes with a 48-tooth gear.\nHow fast does the 48-tooth gear turn, and what happens to the torque?",target:"I can calculate a gear ratio and predict how it changes speed and torque.",agenda:"Warm-up: gear ratio problem\nDemo: compound gear trains\nBuild: gearbox for the line-follower robot\nClean up and tool check",hw:"Finish the gear ratio worksheet\nEngineering notebook check Friday",evName:"Robot competition",evDays:14,safe:"Shop day: safety glasses on, sleeves rolled up, no loose jewelry"}}};
+ sample:{doNow:"A 12-tooth gear at 1,200 RPM drives a 48-tooth gear. How fast does the big gear turn, and what happens to torque?",target:"",agenda:"Warm-up: gear ratio problem\nDemo: compound gear trains\nBuild: gearbox for the line-follower robot\nClean up and tool check",hw:"Finish the gear ratio worksheet\nEngineering notebook check Friday",evName:"Robot competition",evDays:14,safe:"Shop day: safety glasses on, sleeves rolled up, no loose jewelry"}}};
 const ORDER=['bio','ap','mech'];
 const VOICES=[["0","Silent"],["1","Whisper"],["2","Partner talk"],["3","Group talk"]];
 let S={v:2,active:'bio',voice:0,schedule:[],cls:{}};
@@ -443,18 +465,9 @@ function dayFor(k){
 }
 const factI={};ORDER.forEach((k,i)=>factI[k]=(doy()*7+i*3)%CL[k].facts.length);
 const board=()=>matchMedia('(min-width:900px) and (min-height:560px)').matches;
-function fit(el,max,min){
-  if(!board()){el.style.fontSize='';return}
-  let s=max;el.style.fontSize=s+'rem';
-  while(s>min&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)){s-=.1;el.style.fontSize=s.toFixed(2)+'rem'}
-}
-function fitList(){
-  const ol=$('agL');if(!board()){ol.style.fontSize='';return}
-  let s=1.9;ol.style.fontSize=s+'rem';
-  while(s>.9&&ol.scrollHeight>ol.clientHeight+1){s-=.05;ol.style.fontSize=s.toFixed(2)+'rem'}
-}
-function fitFoot(){document.querySelectorAll('.foot .card').forEach(c=>{if(!board()){c.style.fontSize='';return}let s=1.25;c.style.fontSize=s+'rem';while(s>.75&&c.scrollHeight>c.clientHeight+1){s-=.05;c.style.fontSize=s.toFixed(2)+'rem'}})}
-const fitAll=()=>{fit($('doT'),4.2,1.3);fit($('tgtT'),2.2,1);fitList();fitFoot()};
+function fitBox(el,max,min,step){if(!board()){el.style.fontSize='';return}let v=max;el.style.fontSize=v+'rem';while(v>min&&(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)){v-=step;el.style.fontSize=v.toFixed(2)+'rem'}}
+const fitAll=()=>{fitBox($('doT'),1.75,1.05,.05);fitBox($('agL'),2.5,1,.05);fitBox($('remL'),1.9,.9,.05);document.querySelectorAll('.extras>div').forEach(x=>fitBox(x,1.2,.75,.05))};
+const fitFoot=fitAll;
 // Backgrounds and header strips
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const PAT={};
@@ -496,19 +509,30 @@ function render(){
   document.body.dataset.c=S.active;document.body.style.backgroundImage=pattern(S.active);
   renderTabs();
   $('cls').textContent=C.name||c.label;$('sub').textContent=C.sub||'';
-  $('doT').textContent=d.doNow||'Tap Edit to add today\'s Do Now.';
-  $('tgtT').textContent=d.target||'—';
-  $('dayNote').textContent=from==='sample'?'Sample plan: tap Edit to make it yours':from?'Carried over from '+parseKey(from).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}):'';
+  const dn=(d.doNow||'').trim();$('do').hidden=!dn;$('doT').textContent=dn;
+  const note=from==='sample'?'Sample plan: tap Edit to make it yours.':from?'Carried over from '+parseKey(from).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})+'.':'';
   const sf=(d.safe||'').trim();$('safe').hidden=!sf;$('safeT').textContent=sf;
-  const ol=$('agL');ol.textContent='';const done=new Set(from?[]:(d.done||[]));
-  lines(d.agenda).forEach((t,i)=>{const li=document.createElement('li');li.textContent=t;li.tabIndex=0;if(done.has(i))li.classList.add('done');
-    const tog=()=>{li.classList.toggle('done');if(!C.days[k]){const {evDays,...rest}=d;C.days[k]={...rest,done:[]}}const a=new Set(C.days[k].done||[]);li.classList.contains('done')?a.add(i):a.delete(i);C.days[k].done=[...a];save();putDay(S.active,k,C.days[k]);if(from)render()};
+  const ol=$('agL'),focusIdx=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#agL li')?+document.activeElement.dataset.i:-1;
+  ol.textContent='';const done=new Set(from?[]:(d.done||[])),items=lines(d.agenda);
+  const curI=items.findIndex((_,i)=>!done.has(i));
+  items.forEach((t,i)=>{const li=document.createElement('li');li.tabIndex=0;li.dataset.i=i;
+    const n=document.createElement('span');n.className='n';n.textContent=done.has(i)?'✓':i+1;
+    const tx=document.createElement('span');tx.className='t';tx.textContent=t;
+    const nw=document.createElement('span');nw.className='now';nw.textContent='Now';
+    li.append(n,tx,nw);if(done.has(i))li.classList.add('done');else if(i===curI)li.classList.add('cur');
+    li.setAttribute('aria-label',(i+1)+'. '+t+(done.has(i)?', done':''));
+    const tog=()=>{if(!C.days[k]){const {evDays,...rest}=d;C.days[k]={...rest,done:[]}}const a=new Set(C.days[k].done||[]);a.has(i)?a.delete(i):a.add(i);C.days[k].done=[...a];save();putDay(S.active,k,C.days[k]);render()};
     li.onclick=tog;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}};ol.appendChild(li)});
-  if(!ol.children.length){const li=document.createElement('li');li.textContent='No agenda yet';ol.appendChild(li)}
+  if(!items.length){const li=document.createElement('li');li.className='empty';li.textContent='No agenda yet. Tap Edit to add one.';ol.appendChild(li)}
+  if(focusIdx>=0&&ol.children[focusIdx])ol.children[focusIdx].focus();
+  $('prog2').textContent=items.length?(done.size>=items.length?'All done':[...done].filter(i=>i<items.length).length+' of '+items.length+' done'):'';
+  $('hint').textContent=(note?note+' ':'')+(items.length?'Tap an item when it\'s done.':'');
   const ul=$('remL');ul.textContent='';lines(d.hw).forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
-  if(!ul.children.length){const li=document.createElement('li');li.textContent='Nothing due.';ul.appendChild(li)}
-  const ct=$('count');ct.hidden=true;
-  if(d.evName&&d.evDate){const n=Math.round((parseKey(d.evDate)-parseKey(k))/864e5);if(n>=0){ct.hidden=false;ct.textContent='';const b=document.createElement('b');b.textContent=n===0?'Today':n===1?'Tomorrow':'In '+n+' days';const sp=document.createElement('span');sp.textContent=d.evName;ct.append(b,sp)}}
+  if(!ul.children.length){const li=document.createElement('li');li.className='empty';li.textContent='Nothing due right now.';ul.appendChild(li)}
+  const ct=$('count');ct.hidden=true;ct.textContent='';
+  if(d.evName&&d.evDate){const n=Math.round((parseKey(d.evDate)-parseKey(k))/864e5);if(n>=0){ct.hidden=false;
+    const a=document.createElement('span'),u=document.createElement('span'),e=document.createElement('span');a.className='num';u.className='u';e.className='ev';
+    a.textContent=n===0?'Today':n;u.textContent=n===0?'':n===1?'day until':'days until';e.textContent=d.evName;ct.append(a,u,e)}}
   let w=c.words[doy()%c.words.length];
   if(d.word&&d.word.trim()){const i=d.word.indexOf(':');w=i>0?[d.word.slice(0,i).trim(),'',d.word.slice(i+1).trim()]:[d.word.trim(),'','']}
   $('wLbl').textContent=c.wLbl;$('wT').textContent=w[0];$('wR').textContent=w[1];$('wD').textContent=w[2];
@@ -554,7 +578,7 @@ setInterval(()=>{if(!T.run)return;T.left=Math.max(0,T.end-Date.now());if(T.left=
 drawT();
 // Editor
 const F=$;
-function fillDay(k){const {d}=dayFor(k);F('fDate').value=k;F('fDo').value=d.doNow||'';F('fTgt').value=d.target||'';F('fAg').value=d.agenda||'';F('fHw').value=d.hw||'';F('fEvN').value=d.evName||'';F('fEvD').value=d.evDate||'';F('fWord').value=d.word||'';F('fSafe').value=d.safe||''}
+function fillDay(k){const {d}=dayFor(k);F('fDate').value=k;F('fDo').value=d.doNow||'';F('fAg').value=d.agenda||'';F('fHw').value=d.hw||'';F('fEvN').value=d.evName||'';F('fEvD').value=d.evDate||'';F('fWord').value=d.word||'';F('fSafe').value=d.safe||''}
 function schedRow(e){const r=document.createElement('div');r.className='srow';const t=document.createElement('input');t.type='time';t.value=e.t||'';t.setAttribute('aria-label','Start time');
   const s=document.createElement('select');s.setAttribute('aria-label','Class');ORDER.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=S.cls[k].name||CL[k].label;s.appendChild(o)});s.value=e.c||'bio';
   const x=document.createElement('button');x.type='button';x.textContent='Remove';x.onclick=()=>r.remove();r.append(t,s,x);$('sched').appendChild(r)}
@@ -562,13 +586,13 @@ let lastFocus=null;
 const open=id=>{lastFocus=document.activeElement;$(id).classList.add('on')};
 const close=id=>{$(id).classList.remove('on');lastFocus&&lastFocus.focus&&lastFocus.focus()};
 $('bEdit').onclick=()=>{const C=cur();$('eh').textContent='Edit the plan: '+(C.name||conf().label);F('fName').value=C.name||'';F('fSub').value=C.sub||'';F('fRos').value=C.roster||'';F('fSafe').placeholder=conf().safe;
-  fillDay(today());$('sched').textContent='';S.schedule.forEach(schedRow);open('ovEdit');F('fDo').focus()};
+  fillDay(today());$('sched').textContent='';S.schedule.forEach(schedRow);open('ovEdit');F('fAg').focus()};
 F('fDate').onchange=()=>{if(F('fDate').value)fillDay(F('fDate').value)};
 $('fSafeStd').onclick=()=>{F('fSafe').value=conf().safe};
 $('sAdd').onclick=()=>schedRow({t:'',c:S.active});
 $('form').onsubmit=e=>{e.preventDefault();const k=F('fDate').value||today(),C=cur();
   C.name=F('fName').value.trim()||conf().label;C.sub=F('fSub').value.trim();if(C.roster!==F('fRos').value)bags[S.active]=[];C.roster=F('fRos').value;
-  C.days[k]={doNow:F('fDo').value.trim(),target:F('fTgt').value.trim(),agenda:F('fAg').value,hw:F('fHw').value,evName:F('fEvN').value.trim(),evDate:F('fEvD').value,word:F('fWord').value,safe:F('fSafe').value.trim(),done:[]};
+  C.days[k]={doNow:F('fDo').value.trim(),agenda:F('fAg').value,hw:F('fHw').value,evName:F('fEvN').value.trim(),evDate:F('fEvD').value,word:F('fWord').value,safe:F('fSafe').value.trim(),done:[]};
   S.schedule=[...$('sched').querySelectorAll('.srow')].map(r=>({t:r.children[0].value,c:r.children[1].value})).filter(x=>x.t).sort((a,b)=>toMin(a.t)-toMin(b.t));
   putDay(S.active,k,C.days[k]);putSettings();lastSched=null;save();close('ovEdit');render();tickClock();
   toast(k===today()?'Saved':'Saved plan for '+parseKey(k).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}))};
