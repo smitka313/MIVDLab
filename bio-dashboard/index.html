@@ -634,9 +634,9 @@ function render(){
   const ul=$('remL');ul.textContent='';lines(d.hw).forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
   if(!ul.children.length){const li=document.createElement('li');li.className='empty';li.textContent='Nothing due right now.';ul.appendChild(li)}
   const ct=$('count');ct.hidden=true;ct.textContent='';
-  if(d.evName&&d.evDate){const n=Math.round((parseKey(d.evDate)-parseKey(k))/864e5);if(n>=0){ct.hidden=false;
+  if(d.evName&&d.evDate&&d.evDate>=k){const n=schoolDays(k,d.evDate);{ct.hidden=false;
     const a=document.createElement('span'),u=document.createElement('span'),e=document.createElement('span');a.className='num';u.className='u';e.className='ev';
-    a.textContent=n===0?'Today':n;u.textContent=n===0?'':n===1?'day until':'days until';e.textContent=d.evName;ct.append(a,u,e)}}
+    const td=d.evDate===k;a.textContent=td?'Today':n;u.textContent=td?'':n===1?'school day until':'school days until';e.textContent=d.evName;ct.append(a,u,e)}}
   let w=c.words[doy()%c.words.length];
   if(d.word&&d.word.trim()){const i=d.word.indexOf(':');const u=(d.wordUnit||'').trim();w=i>0?[d.word.slice(0,i).trim(),u,d.word.slice(i+1).trim()]:[d.word.trim(),u,'']}
   $('wLbl').textContent=c.wLbl;$('wT').textContent=w[0];$('wR').textContent=w[1];$('wD').textContent=w[2];
@@ -660,6 +660,8 @@ $('pNext').onclick=()=>peek(stepDay(VIEW||today(),1));
 $('pPrev').onclick=()=>peek(stepDay(VIEW||today(),-1));
 $('pBack').onclick=()=>peek(null);
 // End-of-period clean-up steps for each class, shown in the last CLEAN_MIN minutes.
+// School days after `from`, up to and including `to`: weekdays that aren't days off on the district calendar.
+function schoolDays(from,to){let n=0,k=from;for(let i=0;i<400&&k<to;i++){k=addDays(k,1);const w=parseKey(k).getDay();if(w&&w<6&&!S.off.includes(k))n++}return n}
 const CLEAN_MIN=5,SCI=[['spark','Clean up your table'],['binder','Put your binder away'],['plug','Plug in your laptop']];
 const CLEAN={bio:SCI,ap:SCI,mech:[['spark','Clean up your lab station'],['trash','Throw away any garbage'],['plug','Put away and plug in all laptops']]};
 let cleanFor='';
