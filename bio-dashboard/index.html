@@ -590,9 +590,12 @@ function tickClock(){
   if(cur){const left=Math.ceil(end-m);P.hidden=false;$('perName').textContent=perLabel(cur);const em=document.createElement('em');em.textContent=left+' min left';
     $('perInfo').textContent='Ends '+fmtT(pad(Math.floor(end/60))+':'+pad(end%60))+' · ';$('perInfo').appendChild(em)}
   else if(nx&&list.length&&m>=toMin(list[0].t)){P.hidden=false;$('perName').textContent='Passing time';$('perInfo').textContent='Next: '+perLabel(nx)+' at '+fmtT(nx.t)}
+  else if(nx&&list.length&&m>=toMin(list[0].t)-90){P.hidden=false;$('perName').textContent='Good morning';$('perInfo').textContent=perLabel(nx)+' starts at '+fmtT(nx.t)}
   else P.hidden=true;
-  const key=cur&&cur.c?k+cur.t+cur.c:'';
-  if(key!==lastSched){lastSched=key;if(cur&&cur.c&&cur.c!==S.active){switchTo(cur.c);return}}
+  // Show the class in the room now; between classes (before school, passing time, prep, lunch) show the next one.
+  const tgt=cur&&cur.c?cur:list.find(e=>e.c&&toMin(e.t)>m&&!(cur&&cur.c));
+  const key=tgt?k+tgt.t+tgt.c:'';
+  if(key!==lastSched){lastSched=key;if(tgt&&tgt.c!==S.active){switchTo(tgt.c);return}}
   if(lastDay&&lastDay!==k)render();lastDay=k;
 }
 // Timer
