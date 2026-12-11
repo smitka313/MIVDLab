@@ -40,9 +40,6 @@ header{color:#fff;position:relative;padding:14px max(2vw,16px) 46px;display:flex
 .period b{font:700 1.4rem/1.1 var(--disp),sans-serif;white-space:nowrap}
 .period span{font-size:.95rem;color:#ffffffd0;white-space:nowrap}
 .period em{font-style:normal;color:var(--hi);font-weight:700}
-.voice{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#00000030;border:1px solid #ffffff26;border-radius:14px;padding:4px 14px;color:#fff;min-height:58px}
-.voice b{font:700 1.7rem/1 var(--disp),sans-serif;color:var(--hi)}
-.voice span{font-size:.85rem;white-space:nowrap}
 .when{text-align:right;position:relative}
 .clock{font:700 clamp(32px,3.6rem,86px)/1 var(--disp),sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
 .sync{font-size:.85rem;color:#ffffffb0;display:flex;align-items:center;gap:6px;justify-content:flex-end;margin-top:4px}
@@ -200,7 +197,6 @@ body.peeking #agL li{cursor:default}
 <header>
   <div class="who"><h1 id="today">Friday, December 11</h1><p><span id="clsLine"></span><span class="erchip" id="erchip" hidden></span></p></div>
   <div class="period" id="period" hidden aria-live="polite"><b id="perName"></b><span id="perInfo"></span></div>
-  <button class="voice" id="voice" title="Tap to change the voice level"><b id="vl">0</b><span id="vt">Silent</span></button>
   <div class="when"><div class="clock" id="clock">8:00 AM</div><div class="sync" id="sync" data-s="local"></div></div>
   <div class="tools"><button id="bClass" aria-label="Switch class" title="Switch class (keys 1, 2, 3)" aria-haspopup="true" aria-expanded="false"><svg class="i"><use href="#i-layers"/></svg></button><button id="bNext" aria-label="Look ahead to the next school day" title="Look ahead (arrow keys)"><svg class="i"><use href="#i-cal"/></svg></button><button id="bEdit" aria-label="Edit plan" title="Edit plan (E)"><svg class="i"><use href="#i-pen"/></svg></button><button id="bPick" aria-label="Pick a student" title="Pick a student (P)"><svg class="i"><use href="#i-user"/></svg></button><button id="bFull" aria-label="Full screen" title="Full screen (F)"><svg class="i"><use href="#i-full"/></svg></button>
     <div class="cmenu" id="cmenu" role="menu" hidden></div></div>
@@ -477,7 +473,6 @@ mech:{label:'Mechatronics',sub:'Room 214 · Period 5',wLbl:'Term of the day',fLb
  roster:"Andre\nBella\nCameron\nDiego\nEmily\nFinn\nGia\nHunter\nIvy\nJordan\nKai\nLogan\nMia\nNathan\nRiley",
  sample:{doNow:"A 12-tooth gear at 1,200 RPM drives a 48-tooth gear. How fast does the big gear turn, and what happens to torque?",target:"",agenda:"Warm-up: gear ratio problem\nDemo: compound gear trains\nBuild: gearbox for the line-follower robot\nClean up and tool check",hw:"Finish the gear ratio worksheet\nEngineering notebook check Friday",evName:"Robot competition",evDays:14,safe:"Shop day: safety glasses on, sleeves rolled up, no loose jewelry"}}};
 const ORDER=['bio','ap','mech'];
-const VOICES=[["0","Silent"],["1","Whisper"],["2","Partner talk"],["3","Group talk"]];
 let S={v:2,active:'bio',voice:0,schedule:[],cls:{}};
 const blank=k=>({name:CL[k].label,sub:CL[k].sub,roster:CL[k].roster,days:{}});
 try{
@@ -589,13 +584,11 @@ function render(){
     const a=document.createElement('span'),u=document.createElement('span'),e=document.createElement('span');a.className='num';u.className='u';e.className='ev';
     a.textContent=n===0?'Today':n;u.textContent=n===0?'':n===1?'day until':'days until';e.textContent=d.evName;ct.append(a,u,e)}}
   let w=c.words[doy()%c.words.length];
-  if(d.word&&d.word.trim()){const i=d.word.indexOf(':');w=i>0?[d.word.slice(0,i).trim(),'',d.word.slice(i+1).trim()]:[d.word.trim(),'','']}
+  if(d.word&&d.word.trim()){const i=d.word.indexOf(':');const u=(d.wordUnit||'').trim();w=i>0?[d.word.slice(0,i).trim(),u,d.word.slice(i+1).trim()]:[d.word.trim(),u,'']}
   $('wLbl').textContent=c.wLbl;$('wT').textContent=w[0];$('wR').textContent=w[1];$('wD').textContent=w[2];
   $('fLbl').textContent=c.fLbl;$('fT').textContent=c.facts[factI[S.active]];
-  const v=VOICES[S.voice||0];$('vl').textContent=v[0];$('vt').textContent=v[1];
   requestAnimationFrame(fitAll);
 }
-$('voice').onclick=()=>{S.voice=((S.voice||0)+1)%VOICES.length;save();render()};
 $('fact').onclick=()=>{const a=S.active;factI[a]=(factI[a]+1)%CL[a].facts.length;$('fT').textContent=CL[a].facts[factI[a]];fitFoot()};
 // Clock and bell schedule
 const toMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
@@ -689,7 +682,9 @@ F('fDate').onchange=()=>{if(F('fDate').value)fillDay(F('fDate').value)};
 $('fSafeStd').onclick=()=>{F('fSafe').value=conf().safe};
 $('form').onsubmit=e=>{e.preventDefault();const k=F('fDate').value||today(),C=cur();
   C.name=F('fName').value.trim()||conf().label;C.sub=F('fSub').value.trim();if(C.roster!==F('fRos').value)bags[S.active]=[];C.roster=F('fRos').value;
-  C.days[k]={doNow:F('fDo').value.trim(),agenda:F('fAg').value,hw:F('fHw').value,evName:F('fEvN').value.trim(),evDate:F('fEvD').value,word:F('fWord').value,safe:F('fSafe').value.trim(),done:[]};
+  const old=C.days[k]||{};
+  // Keep the slide signature so the nightly import only replaces this plan if the slide itself changes.
+  C.days[k]={doNow:F('fDo').value.trim(),agenda:F('fAg').value,hw:F('fHw').value,evName:F('fEvN').value.trim(),evDate:F('fEvD').value,word:F('fWord').value,wordUnit:F('fWord').value===(old.word||'')?(old.wordUnit||''):'',safe:F('fSafe').value.trim(),done:old.agenda===F('fAg').value?(old.done||[]):[],src:old.src||'',sig:old.sig||''};
   S.bells=Object.fromEntries(BELLS.map(t=>[t,readRows($(SBOX[t]))]));{const t=F('fDay').value;['early','half','off'].forEach(L=>{S[L]=S[L].filter(x=>x!==k);if(t===L){S[L].push(k);S[L].sort()}})}
   putDay(S.active,k,C.days[k]);putSettings();lastSched=null;save();close('ovEdit');render();tickClock();
   toast(k===today()?'Saved':'Saved plan for '+parseKey(k).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}))};
@@ -701,7 +696,7 @@ let db=null,live=false,stTimer=0;
 const SYNC_TXT={local:'Plans saved on this computer only',loading:'Loading your plans…',slow:"Can't reach saved plans yet; showing this computer's copy",ok:'Plans synced',err:'Not syncing right now; changes stay on this computer'};
 function setSync(k){const el=$('sync');el.textContent=SYNC_TXT[k];el.dataset.s=k;const n=$('eSync');if(n)n.textContent=k==='ok'?'Saves to your Claude account: open this dashboard on any signed-in device and it shows the same plans.':SYNC_TXT[k]+'.'}
 const str=v=>typeof v==='string'?v:'';
-const clean=v=>({doNow:str(v.doNow),target:str(v.target),agenda:str(v.agenda),hw:str(v.hw),src:str(v.src),sig:str(v.sig),evName:str(v.evName),evDate:/^\d{4}-\d\d-\d\d$/.test(v.evDate)?v.evDate:'',word:str(v.word),safe:str(v.safe),done:Array.isArray(v.done)?v.done.filter(Number.isInteger):[]});
+const clean=v=>({doNow:str(v.doNow),target:str(v.target),agenda:str(v.agenda),hw:str(v.hw),src:str(v.src),sig:str(v.sig),evName:str(v.evName),evDate:/^\d{4}-\d\d-\d\d$/.test(v.evDate)?v.evDate:'',word:str(v.word),wordUnit:str(v.wordUnit),safe:str(v.safe),done:Array.isArray(v.done)?v.done.filter(Number.isInteger):[]});
 const wq={},wl={};
 function write(path,val){if(!db)return;wl[path]=val;wq[path]=(wq[path]||Promise.resolve()).then(()=>{if(!(path in wl))return;const v=wl[path];delete wl[path];const ref=db.doc(path);return (v===null?ref.delete():ref.set(v)).catch(e=>{setSync('err');if(e&&e.code==='quota_exceeded')toast('Storage is full: clear some old dates')})})}
 const putDay=(c,k,d)=>write(`plans/${c}_${k}`,{...clean(d),c,date:k});

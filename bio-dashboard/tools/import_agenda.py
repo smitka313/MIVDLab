@@ -155,10 +155,13 @@ def main():
         if od.get("sig") == sig:
             continue
         keep = od if od.get("src") == "pptx" else {}
+        same = keep.get("agenda") == p["agenda"]
         doc = {"c": c, "date": p["date"], "agenda": p["agenda"], "hw": p["hw"], "target": "",
                "doNow": keep.get("doNow", ""), "evName": keep.get("evName", ""), "evDate": keep.get("evDate", ""),
-               "word": keep.get("word", ""), "safe": keep.get("safe", ""),
-               "done": keep.get("done", []) if keep.get("agenda") == p["agenda"] else [],
+               # A term chosen for the old agenda is dropped when the agenda changes, so a new one is picked.
+               "word": keep.get("word", "") if same else "", "wordUnit": keep.get("wordUnit", "") if same else "",
+               "safe": keep.get("safe", ""),
+               "done": keep.get("done", []) if same else [],
                "src": "pptx", "sig": sig}
         fp = os.path.abspath(os.path.join(a.out, doc_id + ".json"))
         json.dump(doc, open(fp, "w", encoding="utf-8"), ensure_ascii=False)
@@ -166,7 +169,7 @@ def main():
         if old.get("version"):
             entry["ifVersion"] = old["version"]
         manifest.append(entry)
-        report.append(f"{doc_id}: {len(p['agenda'].splitlines())} agenda lines, {len(p['hw'].splitlines()) if p['hw'] else 0} reminders")
+        report.append(f"{doc_id}: {len(p['agenda'].splitlines())} agenda lines, {len(p['hw'].splitlines()) if p['hw'] else 0} reminders" + ("" if doc["word"] else ", needs a term"))
     json.dump(manifest, open(os.path.join(a.out, "manifest.json"), "w"), indent=1)
     ops = []
     for e in manifest:
