@@ -674,7 +674,7 @@ function render(){
   cds.forEach(x=>{const n=schoolDays(k,x.d),box=document.createElement('div');box.className='count';
     const a=document.createElement('span'),u=document.createElement('span'),e=document.createElement('span');a.className='num';u.className='u';e.className='ev';
     const td=x.d===k;a.textContent=td?'Today':n;u.textContent=td?'':n===1?'school day until':'school days until';e.textContent=x.n;box.append(a,u,e);ct.appendChild(box)});
-  let w=c.words[doy()%c.words.length];
+  let w=pickWord(S.active,d);
   if(d.word&&d.word.trim()){const i=d.word.indexOf(':');const u=(d.wordUnit||'').trim();w=i>0?[d.word.slice(0,i).trim(),u,d.word.slice(i+1).trim()]:[d.word.trim(),u,'']}
   $('wLbl').textContent=c.wLbl;$('wT').textContent=w[0];$('wR').textContent=w[1];$('wD').textContent=w[2];
   $('fLbl').textContent=c.fLbl;$('fT').textContent=c.facts[factI[S.active]];
@@ -715,6 +715,64 @@ function cdRow(x){const r=document.createElement('div');r.className='srow cdrow'
   r.append(n,dt,sel,rm);$('cdL').appendChild(r)}
 const readCds=()=>cleanCds([...$('cdL').querySelectorAll('.cdrow')].map(r=>{const q=r.querySelectorAll('input,select');return{n:q[0].value,d:q[1].value,c:q[2].value}}));
 function schoolDays(from,to){let n=0,k=from;for(let i=0;i<400&&k<to;i++){k=addDays(k,1);const w=parseKey(k).getDay();if(w&&w<6&&!S.off.includes(k))n++}return n}
+// Term of the day from the agenda: words whose category the day's agenda points to come first.
+// Each rule is [pattern in the agenda, which words it favors]. AP words carry their unit, Mechatronics words a
+// topic, and Biology words are grouped by term. A term named in the agenda itself scores highest.
+const BIO_G={
+ cells:['Osmosis','Diffusion','Prokaryote','Eukaryote','Organelle','Mitochondrion','Ribosome','Selectively permeable','Active transport','Homeostasis'],
+ division:['Mitosis','Meiosis','Chromosome','Gene','Mutation'],
+ genetics:['Allele','Genotype','Phenotype','Heterozygous','Dominant allele','Recessive allele','Chromosome','Gene','Mutation','Meiosis','Transcription','Translation','Codon'],
+ energy:['Photosynthesis','Cellular respiration','Enzyme','ATP'],
+ eco:['Ecosystem','Producer','Decomposer','Trophic level','Symbiosis','Biodiversity','Carrying capacity'],
+ evo:['Natural selection','Adaptation','Homologous structures','Biodiversity','Mutation']};
+const inG=g=>w=>BIO_G[g].includes(w[0]),unit=n=>w=>w[1].startsWith('Unit '+n+' '),cat=c=>w=>w[1]===c;
+const TOPICS={
+ bio:[[/\bcells?\b|membrane|organelle|microscope|osmosis|diffusion|tissue/,inG('cells')],
+      [/cancer|tumou?r|mitosis|cell cycle|divid|division|p53|chromosome|mutation/,inG('division')],
+      [/\bgenes?\b|genetic|\bdna\b|inherit|trait|allele|punnett|heredity|bioengineer|crispr|protein/,inG('genetics')],
+      [/photosynth|respiration|energy|\batp\b|enzyme|glucose|matter/,inG('energy')],
+      [/ecosystem|food web|population|arctic|wildfire|\bfires?\b|polar|carbon cycle|climate|predator|habitat/,inG('eco')],
+      [/evolution|natural selection|adapt|fossil|ancestor|species|antibiotic/,inG('evo')]],
+ ap:[[/water|macromolecule|carbohydrate|lipid|protein|nucleic|dehydration|hydrolysis|polymer|monomer|chemistry of life/,unit(1)],
+     [/\bcells?\b|membrane|organelle|osmosis|diffusion|water potential|tonicity|transport|endomembrane|sa:v|surface area|agar|potato|dialysis/,unit(2)],
+     [/enzyme|photosynth|respiration|calvin|glycolysis|krebs|electron transport|atp|energetics|chemiosmosis/,unit(3)],
+     [/signal|receptor|feedback|cell cycle|mitosis|apoptosis|cyclin|communication/,unit(4)],
+     [/meiosis|heredity|mendel|punnett|linked|chi.?square|pedigree|inherit/,unit(5)],
+     [/\bdna\b|\brna\b|transcription|translation|gene expression|operon|pcr|electrophoresis|biotech|mutation/,unit(6)],
+     [/evolution|natural selection|hardy|drift|speciation|phylogen|clade|selection/,unit(7)],
+     [/ecology|ecosystem|population|community|energy flow|food web|biodiversity|trophic/,unit(8)]],
+ mech:[[/micro:? ?bit|\bleds?\b|\bpins?\b|\bradio\b|accelerometer|compass/,cat('micro:bit')],
+       [/makecode|\bblocks?\b|simulator|extension/,cat('MakeCode')],
+       [/\bcod(e|ing)\b|program|\bloops?\b|variable|debug|algorithm|function|conditional/,cat('Programming')],
+       [/python|micropython|syntax|indent/,cat('Python')],
+       [/robot|cutebot|motor|servo|wheel|\bdrive|obstacle|line.?(follow|track)/,cat('Robotics')],
+       [/cutebot|line.?(follow|track)/,cat('Cutebot')],
+       [/sensor|ultrasonic|distance|infrared|\bir\b|light level|temperature/,cat('Sensors')],
+       [/circuit|input|output|\bwir(e|ing)\b|electronic/,cat('Electronics')],
+       [/\bcad\b|3d model|3d design/,cat('Design')],
+       [/tinkercad/,cat('Tinkercad')],
+       [/onshape|sketch|extrude|assembly|constraint/,cat('Onshape')],
+       [/3d print|printer|printing|filament|slicer|infill|\bpla\b/,cat('3D printing')],
+       [/laser|engrav|kerf|\bcut(ting)?\b/,cat('Laser cutting')],
+       [/design thinking|empath|ideat|prototyp|brainstorm|iterat|interview|user need/,cat('Design thinking')],
+       [/project invent|invent|stakeholder|community partner/,cat('Project Invent')],
+       [/machine learning|\bml\b|\bai\b|artificial intelligence|teachable|createai|classif|training data|train(ing)? (a |the )?model/,cat('Machine learning')]]};
+// Names of the platforms most lessons use; naming them in the agenda says little about the day's topic.
+const GENERIC=new Set(['micro:bit','Robot']);
+const STOP=new Set(['about','after','again','before','being','check','class','could','daily','every','first','grab','great','group','lesson','notes','other','please','quick','should','start','their','there','these','thing','think','today','tomorrow','until','where','which','while','would','finish','continue','review','question','questions','agenda','laptop','laptops','binder','binders','phones','pocket','assigned','thank']);
+function pickWord(c,d){const words=CL[c].words,t=[d.agenda,d.doNow,d.hw].filter(Boolean).join(' \n').toLowerCase();
+  if(!t.trim())return words[doy()%words.length];
+  const rules=(TOPICS[c]||[]).filter(([re])=>re.test(t)),un=(t.match(/\b([1-8])\.\d{1,2}\b/)||[])[1];
+  // Words of five or more letters in the agenda, for matching against definitions.
+  const kw=[...new Set(t.match(/[a-z][a-z-]{4,}/g)||[])].filter(x=>!STOP.has(x));
+  const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const score=w=>{let n=0;const term=w[0].toLowerCase(),first=term.split(/\s+/)[0];
+    if(!GENERIC.has(w[0])&&new RegExp('\\b'+esc(term)+'(s|es)?\\b').test(t))n+=10;
+    else if(first.length>=5&&!GENERIC.has(w[0])&&new RegExp('\\b'+esc(first)).test(t))n+=4;
+    rules.forEach(([,ok])=>{if(ok(w))n+=3});if(c==='ap'&&un&&w[1].startsWith('Unit '+un+' '))n+=5;
+    const def=(w[0]+' '+w[2]).toLowerCase();n+=Math.min(3,kw.filter(x=>def.includes(x.replace(/(es|s)$/,''))).length);return n};
+  const sc=words.map(score),top=Math.max(...sc);if(top<=0)return words[doy()%words.length];
+  const pool=words.filter((_,i)=>sc[i]===top);return pool[doy()%pool.length]}
 const CLEAN_MIN=5,SCI=[['spark','Clean up your table'],['binder','Put your binder away'],['plug','Plug in your laptop']];
 const CLEAN={bio:SCI,ap:SCI,mech:[['spark','Clean up your lab station'],['trash','Throw away any garbage'],['plug','Put away and plug in all laptops']]};
 let cleanFor='';
