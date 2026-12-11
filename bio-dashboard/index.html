@@ -117,6 +117,9 @@ body[data-c=mech] .rem li::before{border-radius:2px}
 .ring line.maj{stroke-width:1.6;opacity:.9}
 .ring output{position:absolute;inset:0;display:grid;place-items:center;font:700 27cqh/1 var(--disp),sans-serif;font-variant-numeric:tabular-nums}
 .timer.low .ring output{color:var(--acct)}
+.ring small{position:absolute;left:0;right:0;top:66%;text-align:center;font:600 7.5cqh/1.1 var(--disp),sans-serif;color:var(--muted)}
+.ring small[hidden]{display:none}
+.timer.auto .ring output{font-size:22cqh}
 .timer.done .ring output{color:var(--acct);animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:.2}}
 .tc{display:flex;flex-direction:column;gap:8px;flex:1}
@@ -169,6 +172,13 @@ summary{font-weight:700;cursor:pointer;min-height:32px}
 .pick{text-align:center;padding:40px 22px}
 .pick .name{font:700 clamp(48px,8rem,200px)/1.05 var(--disp),sans-serif;color:var(--acc2t);margin:16px 0 26px;overflow-wrap:anywhere}
 .note{font-size:.9rem;color:var(--muted);margin:6px 0 0}
+.peek{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:8px;background:#030806;color:#fff;padding:8px;border-radius:14px;box-shadow:0 8px 30px #0006;font:600 1.05rem var(--disp),sans-serif}
+.peek[hidden]{display:none}
+@media(min-width:900px) and (min-height:560px){.peek{bottom:auto;top:calc(7.2rem - 22px)}}
+.peek span{padding:0 .6em;white-space:nowrap}
+.peek button{background:#ffffff1a;color:#fff;border-color:#ffffff33;min-width:44px}
+#pBack{background:var(--acc);border-color:var(--acc)}
+body.peeking #agL li{cursor:default}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#030806;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10}
 .toast.on{opacity:1}
 </style>
@@ -184,6 +194,7 @@ summary{font-weight:700;cursor:pointer;min-height:32px}
 <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></symbol>
 <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></symbol>
 <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M11 15h5m-2-2 2 2-2 2"/></symbol>
 <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
 </svg>
 <header>
@@ -191,18 +202,19 @@ summary{font-weight:700;cursor:pointer;min-height:32px}
   <div class="period" id="period" hidden aria-live="polite"><b id="perName"></b><span id="perInfo"></span></div>
   <button class="voice" id="voice" title="Tap to change the voice level"><b id="vl">0</b><span id="vt">Silent</span></button>
   <div class="when"><div class="clock" id="clock">8:00 AM</div><div class="sync" id="sync" data-s="local"></div></div>
-  <div class="tools"><button id="bClass" aria-label="Switch class" title="Switch class (keys 1, 2, 3)" aria-haspopup="true" aria-expanded="false"><svg class="i"><use href="#i-layers"/></svg></button><button id="bEdit" aria-label="Edit plan" title="Edit plan (E)"><svg class="i"><use href="#i-pen"/></svg></button><button id="bPick" aria-label="Pick a student" title="Pick a student (P)"><svg class="i"><use href="#i-user"/></svg></button><button id="bFull" aria-label="Full screen" title="Full screen (F)"><svg class="i"><use href="#i-full"/></svg></button>
+  <div class="tools"><button id="bClass" aria-label="Switch class" title="Switch class (keys 1, 2, 3)" aria-haspopup="true" aria-expanded="false"><svg class="i"><use href="#i-layers"/></svg></button><button id="bNext" aria-label="Look ahead to the next school day" title="Look ahead (arrow keys)"><svg class="i"><use href="#i-cal"/></svg></button><button id="bEdit" aria-label="Edit plan" title="Edit plan (E)"><svg class="i"><use href="#i-pen"/></svg></button><button id="bPick" aria-label="Pick a student" title="Pick a student (P)"><svg class="i"><use href="#i-user"/></svg></button><button id="bFull" aria-label="Full screen" title="Full screen (F)"><svg class="i"><use href="#i-full"/></svg></button>
     <div class="cmenu" id="cmenu" role="menu" hidden></div></div>
   <div class="strip" aria-hidden="true"><svg id="strip" height="30"></svg></div>
 </header>
+<div class="peek" id="peek" hidden role="status"><button id="pPrev" aria-label="Previous school day">←</button><span id="peekT"></span><button id="pNext" aria-label="Next school day">→</button><button id="pBack">Back to today</button></div>
 <div class="safe" id="safe" hidden><span id="safeT"></span></div>
 <main>
-  <section class="card" id="agenda"><h2><span class="ic"><svg class="i"><use href="#i-list"/></svg></span>Today's agenda<span class="chip" id="prog2"></span></h2>
+  <section class="card" id="agenda"><h2><span class="ic"><svg class="i"><use href="#i-list"/></svg></span><span id="agH">Today's agenda</span><span class="chip" id="prog2"></span></h2>
     <div class="donow" id="do" hidden><b>Do now</b><p id="doT"></p></div>
     <ol class="ag" id="agL"></ol><p class="hint" id="hint"></p></section>
   <section class="card rem" id="rem"><h2><span class="ic"><svg class="i"><use href="#i-bell"/></svg></span>Reminders &amp; homework</h2><div class="count" id="count" hidden></div><ul id="remL"></ul></section>
   <section class="card timer" id="timer" aria-label="Timer">
-    <div class="ring"><svg viewBox="0 0 100 100" id="dial"><circle class="tr" cx="50" cy="50" r="41"/><circle class="pr" id="prog" cx="50" cy="50" r="41"/></svg><output id="tOut">5:00</output></div>
+    <div class="ring"><svg viewBox="0 0 100 100" id="dial"><circle class="tr" cx="50" cy="50" r="41"/><circle class="pr" id="prog" cx="50" cy="50" r="41"/></svg><output id="tOut">5:00</output><small id="tLbl" hidden></small></div>
     <div class="tc">
       <div class="row" id="presets"></div>
       <div class="row"><button id="minus" aria-label="Subtract one minute">−1 min</button><button id="plus" aria-label="Add one minute">+1 min</button></div>
@@ -542,7 +554,11 @@ $('bClass').onclick=e=>{e.stopPropagation();menu($('cmenu').hidden)};
 document.addEventListener('click',e=>{if(!$('cmenu').hidden&&!e.target.closest('#cmenu'))menu(false)});
 function switchTo(k){if(!CL[k])return;const changed=k!==S.active;S.active=k;save();render();if(changed)drawStrip()}
 function render(){
-  const k=today(),{d,from}=dayFor(k),c=conf(),C=cur();
+  const k=VIEW||today(),c=conf(),C=cur();let {d,from}=dayFor(k);
+  // Looking ahead: show only what's planned for that day, never a carried-over plan.
+  if(VIEW&&from){d={agenda:'',hw:''};from=null}
+  document.body.classList.toggle('peeking',!!VIEW);
+  $('agH').textContent=VIEW?parseKey(k).toLocaleDateString(undefined,{weekday:'long'})+"'s agenda":"Today's agenda";
   document.body.dataset.c=S.active;document.body.style.backgroundImage=pattern(S.active);
   $('clsLine').textContent=[C.name||c.label,C.sub].filter(Boolean).join(' · ');
   {const t=dayType(k);$('erchip').hidden=!DAYCHIP[t];$('erchip').textContent=DAYCHIP[t]||''}
@@ -558,14 +574,14 @@ function render(){
     const tx=document.createElement('span');tx.className='t';tx.textContent=t;
     if(subs.length){const ul=document.createElement('ul');ul.className='subs';subs.forEach(x=>{const s2=document.createElement('li');s2.textContent=x;ul.appendChild(s2)});tx.appendChild(ul)}
     const nw=document.createElement('span');nw.className='now';nw.textContent='Now';
-    li.append(n,tx,nw);if(done.has(i))li.classList.add('done');else if(i===curI)li.classList.add('cur');
+    li.append(n,tx,nw);if(done.has(i))li.classList.add('done');else if(i===curI&&!VIEW)li.classList.add('cur');
     li.setAttribute('aria-label',(i+1)+'. '+t+(done.has(i)?', done':''));
     const tog=()=>{if(!C.days[k]){const {evDays,...rest}=d;C.days[k]={...rest,done:[]}}const a=new Set(C.days[k].done||[]);a.has(i)?a.delete(i):a.add(i);C.days[k].done=[...a];save();putDay(S.active,k,C.days[k]);render()};
-    li.onclick=tog;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}};ol.appendChild(li)});
-  if(!items.length){const li=document.createElement('li');li.className='empty';li.textContent='No agenda yet. Tap Edit to add one.';ol.appendChild(li)}
+    if(VIEW)li.removeAttribute('tabindex');else li.onclick=tog;if(!VIEW)li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}};ol.appendChild(li)});
+  if(!items.length){const li=document.createElement('li');li.className='empty';li.textContent=VIEW?'Nothing planned for this day yet.':'No agenda yet. Tap Edit to add one.';ol.appendChild(li)}
   if(focusIdx>=0&&ol.children[focusIdx])ol.children[focusIdx].focus();
   $('prog2').textContent=items.length?(done.size>=items.length?'All done':[...done].filter(i=>i<items.length).length+' of '+items.length+' done'):'';
-  $('hint').textContent=(d.src==='pptx'&&!from?'From your Daily Agenda slides. ':'')+(note?note+' ':'')+(items.length?'Tap an item when it\'s done.':'');
+  $('hint').textContent=VIEW?'':(note?note+' ':'')+(items.length?'Tap an item when it\'s done.':'');
   const ul=$('remL');ul.textContent='';lines(d.hw).forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});
   if(!ul.children.length){const li=document.createElement('li');li.className='empty';li.textContent='Nothing due right now.';ul.appendChild(li)}
   const ct=$('count');ct.hidden=true;ct.textContent='';
@@ -586,10 +602,21 @@ const toMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
 const fmtT=t=>{const [h,m]=t.split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);return d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
 let lastSched=null,lastDay=null;
 function bellsFor(k){const d=parseKey(k).getDay();if(d===0||d===6)return[];const t=dayType(k);if(t==='off')return[];const set=S.bells[t]&&S.bells[t].length?S.bells[t]:S.bells.reg;return set.slice().sort((a,b)=>toMin(a.t)-toMin(b.t))}
+// Look ahead: preview another school day's plan. Returns to today on its own after a few minutes.
+let VIEW=null,viewT=0;const PEEK_MS=5*60000;
+function stepDay(k,dir){for(let i=0;i<60;i++){k=addDays(k,dir);const w=parseKey(k).getDay();if(w&&w<6&&!S.off.includes(k))return k}return k}
+function peek(k){VIEW=k&&k>today()?k:null;viewT=Date.now();$('peek').hidden=!VIEW;
+  if(VIEW)$('peekT').textContent='Looking ahead: '+parseKey(VIEW).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+  render();$('today').textContent=parseKey(VIEW||today()).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}
+$('bNext').onclick=()=>peek(stepDay(VIEW||today(),1));
+$('pNext').onclick=()=>peek(stepDay(VIEW||today(),1));
+$('pPrev').onclick=()=>peek(stepDay(VIEW||today(),-1));
+$('pBack').onclick=()=>peek(null);
 const perLabel=e=>e.l||(e.c?(S.cls[e.c].name||CL[e.c].label):'Class');
 function tickClock(){
   const n=new Date(),k=keyOf(n);$('clock').textContent=n.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
-  $('today').textContent=n.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+  if(VIEW&&(VIEW<=k||Date.now()-viewT>PEEK_MS))peek(null);
+  $('today').textContent=(VIEW?parseKey(VIEW):n).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
   const m=n.getHours()*60+n.getMinutes()+n.getSeconds()/60,list=bellsFor(k);let cur=null,nx=null,end=0;
   list.forEach((e,i)=>{const st=toMin(e.t),en=e.e?toMin(e.e):(list[i+1]?toMin(list[i+1].t):st+55);if(m>=st&&m<en&&!cur){cur=e;end=en}else if(st>m&&!nx)nx=e});
   const P=$('period');
@@ -602,6 +629,7 @@ function tickClock(){
   const tgt=cur&&cur.c?cur:list.find(e=>e.c&&toMin(e.t)>m&&!(cur&&cur.c));
   const key=tgt?k+tgt.t+tgt.c:'';
   if(key!==lastSched){lastSched=key;if(tgt&&tgt.c!==S.active){switchTo(tgt.c);return}}
+  autoTimer(list,k,m);
   if(lastDay&&lastDay!==k)render();lastDay=k;
 }
 // Timer
@@ -610,11 +638,24 @@ const C2=2*Math.PI*41;$('prog').style.strokeDasharray=C2;
 const T={total:300000,left:300000,run:false,end:0,ac:null};
 const fmt=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+pad(s%60)};
 function drawT(){$('tOut').textContent=fmt(T.left);$('prog').style.strokeDashoffset=C2*(1-(T.total?T.left/T.total:0));$('go').textContent=T.run?'Pause':(T.left<T.total&&T.left>0?'Resume':'Start');$('timer').classList.toggle('low',T.run&&T.left<=60000)}
-function setT(ms){T.run=false;T.total=T.left=Math.max(0,Math.min(ms,5940000));$('timer').classList.remove('done');drawT()}
+// Before 1st hour the timer runs on its own, counting down to the start of class.
+// Touching any timer button hands it back to the teacher for the rest of that morning.
+const AUTO_MIN=60;
+function autoTimer(list,k,m){
+  if(!list.length||T.auto||T.skip===k)return;
+  const st=toMin(list[0].t),left=st-m;if(left<=0||left>AUTO_MIN)return;
+  const d=parseKey(k);d.setHours(0,st,0,0);
+  T.auto=k;T.end=d.getTime();T.total=T.left=Math.max(0,T.end-Date.now());T.run=true;
+  $('timer').classList.remove('done');$('timer').classList.add('auto');
+  $('tLbl').textContent=(perLabel(list[0])||'Class')+' starts in';$('tLbl').hidden=false;drawT();
+}
+function endAuto(){if(!T.auto)return;T.skip=T.auto;T.auto=null;$('timer').classList.remove('auto');$('tLbl').hidden=true}
+function setT(ms){endAuto();T.run=false;T.total=T.left=Math.max(0,Math.min(ms,5940000));$('timer').classList.remove('done');drawT()}
 [1,2,3,5,10,15].forEach(m=>{const b=document.createElement('button');b.textContent=m+' min';b.onclick=()=>setT(m*60000);$('presets').appendChild(b)});
-$('plus').onclick=()=>{if(T.run){T.end+=60000;T.total+=60000}else{T.total+=60000;T.left+=60000}$('timer').classList.remove('done');drawT()};
-$('minus').onclick=()=>{if(T.left<=60000)return;if(T.run){T.end-=60000;T.left-=60000}else{T.left-=60000}T.total=Math.max(T.total-60000,T.left);drawT()};
+$('plus').onclick=()=>{endAuto();if(T.run){T.end+=60000;T.total+=60000}else{T.total+=60000;T.left+=60000}$('timer').classList.remove('done');drawT()};
+$('minus').onclick=()=>{endAuto();if(T.left<=60000)return;if(T.run){T.end-=60000;T.left-=60000}else{T.left-=60000}T.total=Math.max(T.total-60000,T.left);drawT()};
 function toggleT(){
+  endAuto();
   try{T.ac=T.ac||new (window.AudioContext||window.webkitAudioContext)();T.ac.resume()}catch(e){}
   if(T.run){T.left=Math.max(0,T.end-Date.now());T.run=false}
   else{if(T.left<=0)T.left=T.total;if(!T.left)return;T.end=Date.now()+T.left;T.run=true;$('timer').classList.remove('done')}
@@ -622,7 +663,7 @@ function toggleT(){
 }
 $('go').onclick=toggleT;$('reset').onclick=()=>setT(T.total);
 function chime(){if(!T.ac)return;try{[0,.35,.7].forEach((t,i)=>{const o=T.ac.createOscillator(),g=T.ac.createGain();o.frequency.value=[660,880,990][i];o.connect(g);g.connect(T.ac.destination);const s=T.ac.currentTime+t;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.4,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.3);o.start(s);o.stop(s+.32)})}catch(e){}}
-setInterval(()=>{if(!T.run)return;T.left=Math.max(0,T.end-Date.now());if(T.left===0){T.run=false;$('timer').classList.add('done');chime()}drawT()},200);
+setInterval(()=>{if(!T.run)return;T.left=Math.max(0,T.end-Date.now());if(T.left===0){T.run=false;$('timer').classList.add('done');chime();if(T.auto){const a=T.auto;$('tLbl').textContent='Class has started';setTimeout(()=>{if(T.auto===a){setT(300000)}},90000)}}drawT()},200);
 drawT();
 // Editor
 const F=$;
@@ -643,7 +684,7 @@ let lastFocus=null;
 const open=id=>{lastFocus=document.activeElement;$(id).classList.add('on')};
 const close=id=>{$(id).classList.remove('on');lastFocus&&lastFocus.focus&&lastFocus.focus()};
 $('bEdit').onclick=()=>{const C=cur();$('eh').textContent='Edit the plan: '+(C.name||conf().label);F('fName').value=C.name||'';F('fSub').value=C.sub||'';F('fRos').value=C.roster||'';F('fSafe').placeholder=conf().safe;
-  fillDay(today());BELLS.forEach(t=>{$(SBOX[t]).textContent='';S.bells[t].forEach(e=>schedRow($(SBOX[t]),e))});open('ovEdit');F('fAg').focus()};
+  fillDay(VIEW||today());BELLS.forEach(t=>{$(SBOX[t]).textContent='';S.bells[t].forEach(e=>schedRow($(SBOX[t]),e))});open('ovEdit');F('fAg').focus()};
 F('fDate').onchange=()=>{if(F('fDate').value)fillDay(F('fDate').value)};
 $('fSafeStd').onclick=()=>{F('fSafe').value=conf().safe};
 $('form').onsubmit=e=>{e.preventDefault();const k=F('fDate').value||today(),C=cur();
@@ -697,9 +738,13 @@ document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.
 $('bFull').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){toast('Full screen is blocked here. Press F11 in the browser instead.')}};
 document.addEventListener('keydown',e=>{
   const ed=$('ovEdit').classList.contains('on'),pk=$('ovPick').classList.contains('on');
+  if(e.key==='Escape'&&VIEW&&!ed&&!pk&&$('cmenu').hidden){peek(null);return}
   if(e.key==='Escape'){if(!$('cmenu').hidden){menu(false);$('bClass').focus()}if(ed)close('ovEdit');if(pk)close('ovPick');return}
   if(ed||pk||!$('cmenu').hidden||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)||e.target.closest('.ag'))return;
   const k=e.key.toLowerCase();
+  if(e.key==='ArrowRight'){e.preventDefault();peek(stepDay(VIEW||today(),1));return}
+  if(e.key==='ArrowLeft'&&VIEW){e.preventDefault();peek(stepDay(VIEW,-1));return}
+  if(e.key==='Escape'||k==='t'){if(VIEW)peek(null)}
   if(k===' '){e.preventDefault();toggleT()}else if(k==='p')$('bPick').click();else if(k==='e')$('bEdit').click();else if(k==='f')$('bFull').click();else if('123'.includes(k)&&k)switchTo(ORDER[+k-1])});
 let rt=0;const ro=new ResizeObserver(()=>{fitAll();clearTimeout(rt);rt=setTimeout(drawStrip,200)});ro.observe(document.querySelector('main'));
 render();drawStrip();tickClock();setInterval(tickClock,1000);
