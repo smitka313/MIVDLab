@@ -790,7 +790,7 @@ function drawMeter(db){const lo=30,hi=100,f=Math.max(0,Math.min(1,(db-lo)/(hi-lo
 function showLoud(on){if(on===TM.shown)return;TM.shown=on;$('loud').hidden=!on;if(on){TM.warns++;$('mMsg').textContent=TM.warns+(TM.warns===1?' warning':' warnings')}}
 function judge(loud){const t=Date.now();
   if(loud){TM.quietAt=0;if(!TM.loudAt)TM.loudAt=t;if(t-TM.loudAt>1200)showLoud(true)}
-  else{TM.loudAt=0;if(!TM.quietAt)TM.quietAt=t;if(t-TM.quietAt>2500)showLoud(false)}}
+  else{TM.loudAt=0;showLoud(false)}}
 async function startMic(){
   $('mMsg').textContent='Starting…';
   try{
@@ -800,14 +800,14 @@ async function startMic(){
     TM.mode='mic';$('mBar').classList.add('live');$('mStart').hidden=true;$('mMsg').textContent='Listening';
     TM.timer=setInterval(()=>{TM.an.getFloatTimeDomainData(TM.buf);let q=0;for(const v of TM.buf)q+=v*v;const rms=Math.sqrt(q/TM.buf.length);
       // Rough room level: full-scale input is about 94 dB on a typical microphone. Not a calibrated meter.
-      const db=dbOf(20*Math.log10(rms+1e-9)+94);TM.db=TM.db?TM.db*.8+db*.2:db;drawMeter(TM.db);judge(TM.db>=S.testTh)},100);
+      const db=dbOf(20*Math.log10(rms+1e-9)+94);TM.db=TM.db?TM.db*.6+db*.4:db;drawMeter(TM.db);judge(TM.db>=S.testTh)},100);
   }catch(e){stopMon();
     if(DICT){$('mStart').hidden=false;$('mStart').textContent='Use speech detection';$('mStart').dataset.mode='dict';$('mMsg').textContent='The microphone is blocked here. Speech detection can watch for talking instead.'}
     else{$('mStart').hidden=false;$('mStart').textContent='Try again';$('mMsg').textContent='The microphone is blocked here, so the noise monitor can’t run.'}}
 }
 function startDict(){
   $('mMsg').textContent='Starting…';TM.words=[];
-  const tick=()=>{const t=Date.now();TM.words=TM.words.filter(x=>t-x<6000);const loud=TM.words.length>=3;drawMeter(loud?S.testTh+5:40);judge(loud)};
+  const tick=()=>{const t=Date.now();TM.words=TM.words.filter(x=>t-x<3000);const loud=TM.words.length>=3;drawMeter(loud?S.testTh+5:40);judge(loud)};
   let last='';const heard=text=>{const n=(text||'').trim().split(/\s+/).filter(Boolean).length,k=(last||'').trim().split(/\s+/).filter(Boolean).length;const t=Date.now();for(let i=0;i<Math.max(0,n-k);i++)TM.words.push(t);last=text};
   DICT.onPartial(({text})=>heard(text));DICT.onFinal(()=>{last=''});
   DICT.onState(({state})=>{if(state==='listening'){TM.mode='dict';$('mBar').classList.add('live');$('mStart').hidden=true;$('mMsg').textContent='Listening for talking'}
