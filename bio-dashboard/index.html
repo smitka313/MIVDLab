@@ -483,6 +483,13 @@ const MECH_W=[
 ["Syntax", "Python", "The spelling, punctuation and spacing rules a programming language requires."],
 ["Indentation", "Python", "The spaces at the start of a line. In Python they show which lines belong inside a loop, if statement or function."],
 ["Robot", "Robotics", "A machine that senses its surroundings, decides what to do and then acts, usually by following a program."],
+["Cutebot", "Cutebot", "The ELECFREAKS Cutebot: a small two-wheeled robot car that a micro:bit plugs into and controls."],
+["Extension", "MakeCode", "An add-on that gives MakeCode new blocks, like the Cutebot extension's blocks for its motors, lights and sensors."],
+["Line tracking", "Cutebot", "Using sensors under the robot to see a dark line on a light floor and follow it."],
+["Infrared sensor", "Sensors", "A sensor that shines invisible infrared light and measures how much bounces back. Dark surfaces reflect less."],
+["Differential drive", "Robotics", "Steering by running the left and right wheels at different speeds, the way the Cutebot turns."],
+["Calibration", "Robotics", "Adjusting settings, like each wheel's speed, so a robot does what you expect, such as driving in a straight line."],
+["Obstacle avoidance", "Robotics", "A robot behavior that uses a distance sensor to spot something ahead and turn away before hitting it."],
 ["Sensor", "Sensors", "A device that measures something physical, like light, distance or temperature, and turns it into a signal."],
 ["Actuator", "Robotics", "A part that turns a control signal into motion, such as a motor or servo."],
 ["Servo motor", "Robotics", "A motor with built-in position feedback that turns to a commanded angle and holds it there."],
@@ -524,6 +531,11 @@ const MECH_F=[
 "The famous computer “bug” was a real moth, found stuck in a relay of the Harvard Mark II computer in 1947.",
 "The word “robot” comes from a 1920 Czech play, R.U.R., by Karel Čapek. Robota means forced labor.",
 "Unimate, the first industrial robot, went to work on a General Motors assembly line in 1961.",
+"The Cutebot steers like a tank: it turns by spinning its left and right wheels at different speeds.",
+"If a Cutebot drifts when it should go straight, its two motors may not be perfectly matched. A small speed adjustment on one wheel can fix it.",
+"The Cutebot's line-tracking sensors read the floor with infrared light, which human eyes can't see.",
+"Cutebot blocks come from a MakeCode extension: search “Cutebot” under Extensions to add blocks for its motors, lights and sensors.",
+"With its ultrasonic sensor, a Cutebot can measure the distance to a wall in centimeters and stop before it hits.",
 "Ultrasonic distance sensors work like a bat's echolocation: they time how long a sound pulse takes to bounce back.",
 "A servo holds its position by constantly checking its angle with a sensor and correcting itself. That's a feedback loop.",
 "Tinkercad launched in 2011, and Autodesk bought it in 2013.",
@@ -549,7 +561,7 @@ ap:{label:'AP Biology',sub:'Room 214 · Period 3',wLbl:'Term of the day',fLbl:'A
  sample:{doNow:"If the inner mitochondrial membrane leaked protons, what would happen to ATP production? Justify.",target:"",agenda:"Do Now: leaky membrane prediction\nModel: electron transport chain\nFRQ practice: cellular respiration\nPartner review of FRQ answers\nUnit 3 progress check review",hw:"Unit 3 progress check (multiple choice)\nRead about oxidative phosphorylation\nLab report draft due Monday",evName:"Unit 3 exam",evDays:5,safe:''}},
 mech:{label:'Mechatronics',sub:'Room 214 · Period 5',wLbl:'Term of the day',fLbl:'Engineering fact',words:MECH_W,facts:MECH_F,safe:'Shop day: safety glasses on, sleeves rolled up, no loose jewelry',
  roster:"Andre\nBella\nCameron\nDiego\nEmily\nFinn\nGia\nHunter\nIvy\nJordan\nKai\nLogan\nMia\nNathan\nRiley",
- sample:{doNow:"Your micro:bit robot drifts left when it should drive straight. List two possible causes and how you would test each one.",target:"",agenda:"Warm-up: debugging challenge\nDemo: reading the ultrasonic sensor in MakeCode\nBuild: make your robot stop before it hits a wall\n- Test, change one thing, test again\nClean up and plug in laptops",hw:"Finish your Tinkercad sensor bracket\nEngineering notebook check Friday",evName:"Robot showcase",evDays:14,safe:"Shop day: safety glasses on, sleeves rolled up, no loose jewelry"}}};
+ sample:{doNow:"Your Cutebot drifts left when it should drive straight. List two possible causes and how you would test each one.",target:"",agenda:"Warm-up: debugging challenge\nDemo: reading the Cutebot ultrasonic sensor in MakeCode\nBuild: make your Cutebot stop before it hits a wall\n- Test, change one thing, test again\nClean up and plug in laptops",hw:"Finish your Tinkercad sensor bracket\nEngineering notebook check Friday",evName:"Robot showcase",evDays:14,safe:"Shop day: safety glasses on, sleeves rolled up, no loose jewelry"}}};
 const ORDER=['bio','ap','mech'];
 let S={v:2,active:'bio',voice:0,schedule:[],cls:{}};
 const blank=k=>({name:CL[k].label,sub:CL[k].sub,roster:CL[k].roster,days:{}});
